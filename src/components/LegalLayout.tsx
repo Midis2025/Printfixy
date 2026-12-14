@@ -17,11 +17,13 @@ export default function LegalLayout({
         eyebrow="Legal"
         title={title}
         description={`Last updated: ${updated}`}
+        bgImage="/images/printers/multifunction-printer.jpg"
+        bgAlt="Unbranded modern multifunction printer in a clean studio environment"
       />
-      <section className="bg-surface">
-        <div className="container-x py-14 lg:py-20">
-          <article className="card mx-auto max-w-3xl px-6 py-10 sm:px-10 sm:py-12">
-            <div className="legal space-y-4 text-[0.9375rem] leading-relaxed text-muted [&_h2]:mt-10 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-ink [&_ul]:space-y-2">
+      <section className="section-y bg-surface">
+        <div className="container-x">
+          <article className="mx-auto max-w-4xl rounded-2xl bg-white px-6 py-10 shadow-[var(--shadow-soft)] sm:px-12 sm:py-14">
+            <div className="legal space-y-4 text-[0.95rem] leading-relaxed text-muted [&_h2]:mt-10 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-ink [&_ul]:space-y-2">
               {children}
             </div>
           </article>

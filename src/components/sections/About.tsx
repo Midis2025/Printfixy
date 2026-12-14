@@ -1,5 +1,6 @@
+import Image from "next/image";
 import { CircleCheck } from "lucide-react";
-import ConnectedSetup from "../illustrations/ConnectedSetup";
+import { PhotoEntrance } from "../MediaFrame";
 import { Reveal } from "../client-ui";
 import { SectionHeading } from "../ui";
 
@@ -12,17 +13,34 @@ const points = [
 export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="section-y relative overflow-hidden bg-white">
-      <div className="pointer-events-none absolute -left-40 top-1/3 h-[420px] w-[420px] rounded-full bg-brand/[0.06] blur-[100px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 h-[380px] w-[380px] rounded-full bg-cyan/[0.08] blur-[100px]" />
-
       <div className="container-x relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <Reveal className="order-2 lg:order-1">
-          <div className="relative mx-auto max-w-[560px]">
-            <ConnectedSetup className="h-auto w-full rounded-[1.75rem] shadow-[0_30px_60px_-30px_rgb(7_20_38/0.45)]" />
+        <PhotoEntrance className="order-2 lg:order-1">
+          <div className="relative overflow-hidden rounded-2xl bg-navy shadow-[var(--shadow-lift)]">
+            <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <Image
+                src="/images/printers/office-environment.jpg"
+                alt="Modern office printing station with an unbranded multifunction printer alongside a workstation monitor and laptop"
+                width={1344}
+                height={756}
+                sizes="(max-width: 1024px) 100vw, 46vw"
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-transparent"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-xs text-slate-300">
+              <span className="inline-flex items-center gap-2 font-medium text-white">
+                <span className="h-2 w-2 rounded-full bg-cyan" aria-hidden="true" />
+                Independent Support Platform
+              </span>
+              <span className="text-slate-400">Setup · Connectivity · Diagnostics</span>
+            </div>
           </div>
-        </Reveal>
+        </PhotoEntrance>
 
-        <Reveal className="order-1 lg:order-2" delay={0.1}>
+        <Reveal className="order-1 lg:order-2" delay={0.08}>
           <SectionHeading
             id="about-title"
             align="left"

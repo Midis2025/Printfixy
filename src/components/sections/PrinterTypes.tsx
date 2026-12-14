@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { printerTypes } from "@/lib/content";
-import DeviceArt from "../illustrations/DeviceArt";
 import { Reveal } from "../client-ui";
 import { SectionHeading } from "../ui";
 
@@ -16,17 +16,22 @@ export default function PrinterTypes() {
           />
         </Reveal>
 
-        <ul className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {printerTypes.map((t, i) => (
-            <Reveal as="li" key={t.key} delay={(i % 3) * 0.07} className="h-full">
-              <article className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-navy to-navy-3">
-                  <div className="grid-bg absolute inset-0 opacity-70" aria-hidden="true" />
-                  <DeviceArt
-                    kind={t.key}
-                    className="absolute inset-0 h-full w-full p-4 transition-transform duration-500 group-hover:scale-[1.04]"
+            <Reveal as="li" key={t.key} delay={(i % 3) * 0.06} className="h-full">
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+                <div className="relative aspect-[16/9] overflow-hidden bg-navy">
+                  <Image
+                    src={t.image}
+                    alt={t.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <span className="sr-only">{t.alt}</span>
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/25 via-transparent to-transparent"
+                    aria-hidden="true"
+                  />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-lg font-bold text-ink">{t.title}</h3>

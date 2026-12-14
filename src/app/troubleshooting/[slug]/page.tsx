@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Info, Lightbulb } from "lucide-react";
 import { Reveal, SupportButton } from "@/components/client-ui";
 import ContactCta from "@/components/ContactCta";
-import DeviceArt from "@/components/illustrations/DeviceArt";
 import PageHero from "@/components/PageHero";
 import { getIssueBySlug, getRelatedIssues, issues } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -37,7 +36,6 @@ export default async function TroubleshootingIssuePage({
   if (!issue) notFound();
 
   const related = getRelatedIssues(issue);
-  const Icon = issue.icon;
 
   return (
     <>
@@ -47,37 +45,22 @@ export default async function TroubleshootingIssuePage({
           { label: "Troubleshooting", href: "/troubleshooting" },
           { label: issue.title },
         ]}
-        eyebrow="Troubleshooting guide"
+        eyebrow={`Troubleshooting · ${issue.issue}`}
         title={issue.title}
         description={issue.intro}
+        bgImage={issue.image}
+        bgAlt={issue.imageAlt}
         primaryCtaLabel="Get Technical Support"
         primaryCtaIssue={issue.issue}
         secondaryCta={{ label: "All Troubleshooting Guides", href: "/troubleshooting" }}
-        aside={
-          <div className="card relative overflow-hidden border-white/10 bg-navy-2/90 p-5 shadow-2xl">
-            <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-            <div className="relative flex items-center gap-3 border-b border-white/10 pb-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-cyan text-white">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-cyan">Topic</p>
-                <p className="font-display text-sm font-bold text-white">{issue.issue}</p>
-              </div>
-            </div>
-            <div className="relative mt-4 aspect-[16/10] w-full">
-              <DeviceArt kind={issue.illustration} className="h-full w-full" />
-            </div>
-          </div>
-        }
       />
 
       <section className="section-y bg-surface">
-        <div className="container-x grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
+        <div className="container-x grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
           {/* Main guide */}
           <div className="space-y-8">
             <Reveal>
-              <div className="card p-6 sm:p-8">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-9">
                 <h2 className="text-xl font-bold text-ink sm:text-2xl">Common Causes</h2>
                 <p className="mt-2 text-sm text-muted">
                   Review these frequent causes to narrow down why this issue is happening.
@@ -97,7 +80,7 @@ export default async function TroubleshootingIssuePage({
             </Reveal>
 
             <Reveal delay={0.06}>
-              <div className="card p-6 sm:p-8">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-9">
                 <h2 className="text-xl font-bold text-ink sm:text-2xl">Step-by-Step Troubleshooting</h2>
                 <p className="mt-2 text-sm text-muted">
                   Work through these steps in order, testing after each change.
@@ -114,7 +97,7 @@ export default async function TroubleshootingIssuePage({
                 </ol>
 
                 {issue.note && (
-                  <div className="mt-7 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-relaxed text-amber-900">
+                  <div className="mt-7 flex gap-3 rounded-xl bg-amber-50 px-4 py-3.5 text-sm leading-relaxed text-amber-900">
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{issue.note}</span>
                   </div>
@@ -145,7 +128,7 @@ export default async function TroubleshootingIssuePage({
           {/* Sidebar */}
           <aside className="space-y-6 lg:sticky lg:top-24">
             <Reveal delay={0.08}>
-              <div className="card overflow-hidden p-6">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-7">
                 <span className="eyebrow">Request help</span>
                 <h2 className="mt-3 text-xl font-bold text-ink">Still Experiencing This Issue?</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -164,9 +147,9 @@ export default async function TroubleshootingIssuePage({
             </Reveal>
 
             <Reveal delay={0.12}>
-              <div className="card p-6">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-7">
                 <h2 className="text-lg font-bold text-ink">Related Troubleshooting</h2>
-                <ul className="mt-4 divide-y divide-line">
+                <ul className="mt-4 divide-y divide-line/70">
                   {related.map((rel) => {
                     const RelIcon = rel.icon;
                     return (
@@ -200,7 +183,6 @@ export default async function TroubleshootingIssuePage({
         issue={issue.issue}
         secondaryHref="/contact"
         secondaryLabel="Visit Contact Page"
-        bg="bg-white"
       />
     </>
   );

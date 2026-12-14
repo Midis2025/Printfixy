@@ -20,6 +20,8 @@ export default function ServicesPage() {
         eyebrow="Our services"
         title="Complete Printer Support for Everyday Needs"
         description="Practical guidance for printer installation, wireless connectivity, driver setup, scanning configuration and everyday troubleshooting across home and office devices."
+        bgImage="/images/printers/office-printer.jpg"
+        bgAlt="Unbranded multi-tray office printer in a clean modern office corridor"
         primaryCtaLabel="Get Technical Support"
         secondaryCta={{ label: "Printer Setup Guide", href: "/printer-setup" }}
       />
@@ -32,7 +34,6 @@ export default function ServicesPage() {
         description="Choose your printer type and issue in our support request form, or browse our step-by-step troubleshooting guides."
         secondaryHref="/troubleshooting"
         secondaryLabel="View Troubleshooting Guides"
-        bg="bg-surface"
       />
     </>
   );

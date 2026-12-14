@@ -42,11 +42,11 @@ export default function Faq({
         </Reveal>
 
         <Reveal delay={0.08}>
-          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-soft)]">
             {items.map((item, i) => {
               const isOpen = open === i;
               return (
-                <li key={item.q}>
+                <li key={item.q} className={isOpen ? "bg-brand/[0.025]" : "transition-colors hover:bg-surface/50"}>
                   <h3 className="text-base font-semibold">
                     <button
                       type="button"

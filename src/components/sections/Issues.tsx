@@ -25,7 +25,7 @@ export default function Issues({
   const close = useCallback(() => setSelected(null), []);
 
   const cardClass =
-    "group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white p-5 text-left transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[var(--shadow-lift)]";
+    "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white p-6 text-left shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]";
 
   return (
     <section id="issues" aria-labelledby={hideHeading ? undefined : "issues-title"} className={`section-y relative ${bg}`}>

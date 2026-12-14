@@ -115,6 +115,8 @@ export type CommonIssue = {
   icon: LucideIcon;
   issue: IssueType;
   illustration: PrinterCategory["key"];
+  image: string;
+  imageAlt: string;
   related: string[];
   causes: string[];
   steps: string[];
@@ -132,6 +134,8 @@ export const issues: CommonIssue[] = [
     icon: WifiOff,
     issue: "Printer Offline",
     illustration: "network",
+    image: "/images/printers/network-printer.jpg",
+    imageAlt: "Unbranded networked office printer connected to a local switch on a modern dark-slate workstation",
     related: ["wifi-connectivity", "printer-not-detected", "printer-not-printing"],
     causes: [
       "The printer and computer are no longer on the same network.",
@@ -160,6 +164,8 @@ export const issues: CommonIssue[] = [
     icon: FileText,
     issue: "Printer Not Printing",
     illustration: "home",
+    image: "/images/printers/home-printer.jpg",
+    imageAlt: "Compact unbranded desktop printer with fresh paper loaded in the rear feed tray",
     related: ["printer-offline", "paper-feed", "driver-errors"],
     causes: [
       "A paused or stuck job is holding up the print queue.",
@@ -187,6 +193,8 @@ export const issues: CommonIssue[] = [
     icon: Wifi,
     issue: "Wi-Fi Connectivity",
     illustration: "wireless",
+    image: "/images/printers/wireless-printer.jpg",
+    imageAlt: "Unbranded wireless printer beside a clean laptop and tablet on a modern desk",
     related: ["printer-offline", "printer-not-detected", "driver-errors"],
     causes: [
       "The Wi-Fi password was entered incorrectly.",
@@ -215,6 +223,8 @@ export const issues: CommonIssue[] = [
     icon: Layers,
     issue: "Other",
     illustration: "office",
+    image: "/images/printers/paper-tray-closeup.jpg",
+    imageAlt: "Close-up of an unbranded printer paper feed tray, alignment guides and precision rollers",
     related: ["printer-not-printing", "print-quality", "scanner-issues"],
     causes: [
       "The paper tray is overfilled or the guides are not adjusted.",
@@ -242,6 +252,8 @@ export const issues: CommonIssue[] = [
     icon: Download,
     issue: "Driver Installation",
     illustration: "home",
+    image: "/images/printers/office-environment.jpg",
+    imageAlt: "Unbranded multifunction printer paired with a modern workstation monitor and laptop",
     related: ["printer-not-detected", "printer-not-printing", "scanner-issues"],
     causes: [
       "The driver doesn't match your operating system version or type.",
@@ -269,6 +281,8 @@ export const issues: CommonIssue[] = [
     icon: SearchX,
     issue: "Printer Setup",
     illustration: "network",
+    image: "/images/printers/wireless-printer.jpg",
+    imageAlt: "Unbranded printer and unbranded computer devices arranged on a bright workspace desk",
     related: ["wifi-connectivity", "printer-offline", "driver-errors"],
     causes: [
       "The printer and device are on different networks or Wi-Fi bands.",
@@ -295,6 +309,8 @@ export const issues: CommonIssue[] = [
     icon: ScanLine,
     issue: "Scanner Issues",
     illustration: "scanner",
+    image: "/images/printers/scanner-device.jpg",
+    imageAlt: "Unbranded flatbed document scanner with raised lid and illuminated cyan scan bar",
     related: ["driver-errors", "wifi-connectivity", "printer-not-detected"],
     causes: [
       "Scanning software or drivers are missing from the computer.",
@@ -321,6 +337,8 @@ export const issues: CommonIssue[] = [
     icon: Palette,
     issue: "Print Quality",
     illustration: "multifunction",
+    image: "/images/printers/multifunction-printer.jpg",
+    imageAlt: "Unbranded multifunction printer with touchscreen display and automatic document feeder",
     related: ["paper-feed", "printer-not-printing", "driver-errors"],
     causes: [
       "Ink or toner is low, or a cartridge isn't seated correctly.",
@@ -357,6 +375,8 @@ export type SetupGuide = {
   title: string;
   summary: string;
   illustration: PrinterCategory["key"];
+  image: string;
+  imageAlt: string;
   steps: string[];
   tip?: string;
   relatedIssueSlug?: string;
@@ -369,6 +389,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Prepare a new printer out of the box so power, supplies and paper trays are properly configured before connecting to a device.",
     illustration: "home",
+    image: "/images/printers/home-printer.jpg",
+    imageAlt: "Compact unbranded desktop printer with fresh paper loaded and printed output",
     steps: [
       "Place the printer on a flat, stable surface near a power outlet and within range of your computer or router.",
       "Remove all exterior and interior packing tape, foam inserts and protective cardboard.",
@@ -385,6 +407,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Connect your printer to a home or office Wi-Fi network so laptops, desktops and mobile devices can print without cables.",
     illustration: "wireless",
+    image: "/images/printers/wireless-printer.jpg",
+    imageAlt: "Unbranded wireless printer connected alongside a laptop and tablet on a modern desk",
     steps: [
       "Confirm your Wi-Fi network name and password (passwords are case-sensitive).",
       "Keep the printer reasonably close to the router during initial wireless setup.",
@@ -402,6 +426,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Set up a direct wired connection between your printer and computer using a USB cable for straightforward single-computer printing.",
     illustration: "home",
+    image: "/images/printers/paper-tray-closeup.jpg",
+    imageAlt: "Close-up of an unbranded printer paper tray and internal hardware alignment",
     steps: [
       "Check whether your printer uses a standard USB-B to USB-A or USB-C cable.",
       "Wait to plug in the USB cable if your setup software asks you to connect it later in the installation.",
@@ -418,6 +444,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Install the software that allows your operating system to communicate properly with all printing and scanning features.",
     illustration: "multifunction",
+    image: "/images/printers/multifunction-printer.jpg",
+    imageAlt: "Unbranded multifunction printer with touchscreen control panel on a slate desk",
     steps: [
       "Verify your computer's operating system version and architecture before downloading software.",
       "Use your operating system's built-in printer update service or the manufacturer's official support page.",
@@ -435,6 +463,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Add the printer on your computer, set default preferences, and verify that print jobs reach the queue cleanly.",
     illustration: "office",
+    image: "/images/printers/office-environment.jpg",
+    imageAlt: "Modern workstation with an unbranded printer, laptop and desktop monitor",
     steps: [
       "Open your computer's Printers & Scanners settings menu.",
       "Select the option to add a printer or scanner and wait for your device to appear.",
@@ -451,6 +481,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Configure a shared wired Ethernet or wireless office printer so multiple computers on the same local network can access it.",
     illustration: "network",
+    image: "/images/printers/network-printer.jpg",
+    imageAlt: "Shared unbranded network printer connected to an Ethernet switch in a modern office",
     steps: [
       "Connect the printer to your router or network switch using an Ethernet cable or Wi-Fi.",
       "Wait for the printer to obtain a local network IP address and print a network status sheet.",
@@ -467,6 +499,8 @@ export const printerSetupGuides: SetupGuide[] = [
     summary:
       "Enable scanning on a multifunction printer or standalone scanner so documents save cleanly to your computer.",
     illustration: "scanner",
+    image: "/images/printers/scanner-device.jpg",
+    imageAlt: "Unbranded flatbed document scanner with glowing cyan scan light bar",
     steps: [
       "Confirm the device is powered on, connected by USB or network, and shows no display errors.",
       "Install the full software package if your multifunction device requires separate scanning drivers.",
@@ -485,6 +519,7 @@ export type PrinterCategory = {
   key: "home" | "office" | "wireless" | "multifunction" | "network" | "scanner";
   title: string;
   description: string;
+  image: string;
   alt: string;
 };
 
@@ -493,37 +528,43 @@ export const printerTypes: PrinterCategory[] = [
     key: "home",
     title: "Home Printers",
     description: "Compact everyday printers for documents, school work and occasional photos.",
-    alt: "Illustration of a compact, unbranded home printer with a sheet of paper",
+    image: "/images/printers/home-printer.jpg",
+    alt: "Compact, unbranded modern home printer on a light desk with printed output",
   },
   {
     key: "office",
     title: "Office Printers",
     description: "Higher-volume printers with larger trays, built for shared workplace use.",
-    alt: "Illustration of a tall, unbranded office printer with multiple paper trays",
+    image: "/images/printers/office-printer.jpg",
+    alt: "Tall, unbranded multi-tray office printer in a modern corporate corridor",
   },
   {
     key: "wireless",
     title: "Wireless Printers",
     description: "Printers that connect over Wi-Fi so phones, tablets and laptops can print.",
-    alt: "Illustration of an unbranded printer emitting wireless signal waves",
+    image: "/images/printers/wireless-printer.jpg",
+    alt: "Unbranded wireless printer beside a laptop and tablet on a clean desk",
   },
   {
     key: "multifunction",
     title: "Multifunction Printers",
     description: "All-in-one devices that print, scan and copy, often with a document feeder.",
-    alt: "Illustration of an unbranded all-in-one printer with a scanner lid and document feeder",
+    image: "/images/printers/multifunction-printer.jpg",
+    alt: "Unbranded all-in-one multifunction printer with scanner lid and document feeder",
   },
   {
     key: "network",
     title: "Network Printers",
     description: "Printers shared across a wired or wireless network by several computers.",
-    alt: "Illustration of an unbranded printer connected to several computers through network lines",
+    image: "/images/printers/network-printer.jpg",
+    alt: "Unbranded office printer connected to a network switch on a dark workstation counter",
   },
   {
     key: "scanner",
     title: "Scanning Devices",
     description: "Flatbed and sheet-fed scanners that turn paper documents into digital files.",
-    alt: "Illustration of an unbranded flatbed scanner with a glowing scan line",
+    image: "/images/printers/scanner-device.jpg",
+    alt: "Unbranded flatbed scanner with raised lid and illuminated cyan scan bar",
   },
 ];
 

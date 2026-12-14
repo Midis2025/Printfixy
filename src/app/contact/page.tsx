@@ -20,15 +20,17 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Contact & Submit a Support Request"
         description="Share a few details about your printer and the issue you're experiencing. Submitting the form is the recommended way to request support."
+        bgImage="/images/printers/network-printer.jpg"
+        bgAlt="Unbranded networked office printer connected beside a local Ethernet switch on a modern workstation"
         secondaryCta={{ label: "Browse FAQs", href: "/faq" }}
       />
 
       <section className="section-y bg-surface">
-        <div className="container-x grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+        <div className="container-x grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
           {/* Contact info column */}
-          <div className="space-y-4">
+          <div className="space-y-5">
             <Reveal>
-              <div className="card p-6">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-7">
                 <span className="eyebrow">Contact details</span>
                 <h2 className="mt-3 text-xl font-bold text-ink">How to Reach Us</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -36,7 +38,7 @@ export default function ContactPage() {
                 </p>
 
                 <ul className="mt-6 space-y-4">
-                  <li className="rounded-2xl border border-line bg-surface p-4">
+                  <li className="rounded-xl bg-surface p-4">
                     <div className="flex items-start gap-3.5">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-brand">
                         <Phone className="h-5 w-5" aria-hidden="true" />
@@ -68,7 +70,7 @@ export default function ContactPage() {
                     </div>
                   </li>
 
-                  <li className="rounded-2xl border border-line bg-surface p-4">
+                  <li className="rounded-xl bg-surface p-4">
                     <div className="flex items-start gap-3.5">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                         <Mail className="h-5 w-5" aria-hidden="true" />
@@ -89,7 +91,7 @@ export default function ContactPage() {
             </Reveal>
 
             <Reveal delay={0.08}>
-              <div className="card p-6">
+              <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-soft)] sm:p-7">
                 <div className="flex items-start gap-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-cyan">
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
@@ -115,11 +117,9 @@ export default function ContactPage() {
 
           {/* Shared Support Request Form */}
           <Reveal delay={0.05}>
-            <div className="card overflow-hidden">
-              <div className="relative overflow-hidden bg-navy px-6 py-6 text-white sm:px-8">
-                <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
-                <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-brand/40 blur-3xl" />
-                <div className="relative flex items-start gap-4">
+            <div className="overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-soft)]">
+              <div className="bg-gradient-to-r from-navy via-navy-2 to-navy-3 px-6 py-6 text-white sm:px-8">
+                <div className="flex items-start gap-4">
                   <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-cyan sm:flex">
                     <Printer className="h-5 w-5" aria-hidden="true" />
                   </span>

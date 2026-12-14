@@ -10,7 +10,6 @@ export default function ContactCta({
   issue,
   secondaryHref = "/contact",
   secondaryLabel = "Go to Contact Page",
-  bg = "bg-white",
 }: {
   eyebrow?: string;
   title?: string;
@@ -18,18 +17,13 @@ export default function ContactCta({
   issue?: IssueType;
   secondaryHref?: string;
   secondaryLabel?: string;
-  bg?: "bg-white" | "bg-surface";
 }) {
   return (
-    <section className={`section-y ${bg}`}>
+    <section className="section-y relative isolate overflow-hidden bg-gradient-to-br from-navy via-navy-2 to-navy-3 text-white">
       <div className="container-x">
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-[2rem] bg-navy px-6 py-12 text-white sm:px-10 sm:py-14 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:px-14">
-            <div className="grid-bg pointer-events-none absolute inset-0 opacity-70" />
-            <div className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-brand/35 blur-[100px]" />
-            <div className="pointer-events-none absolute -bottom-28 left-10 h-[280px] w-[280px] rounded-full bg-cyan/20 blur-[100px]" />
-
-            <div className="relative max-w-2xl">
+          <div className="lg:flex lg:items-center lg:justify-between lg:gap-12">
+            <div className="max-w-2xl">
               <span className="eyebrow !text-cyan">
                 <span className="h-px w-6 bg-cyan" aria-hidden="true" />
                 {eyebrow}
@@ -38,12 +32,12 @@ export default function ContactCta({
               <p className="mt-3 text-base leading-relaxed text-slate-300">{description}</p>
             </div>
 
-            <div className="relative mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:shrink-0">
-              <SupportButton issue={issue} className="btn btn-primary !h-[3.125rem] !px-6">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:shrink-0">
+              <SupportButton issue={issue} className="btn btn-primary !h-[3.125rem] !px-7">
                 Get Technical Support
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </SupportButton>
-              <Link href={secondaryHref} className="btn btn-ghost-dark !h-[3.125rem] !px-6">
+              <Link href={secondaryHref} className="btn btn-ghost-dark !h-[3.125rem] !px-7">
                 {secondaryLabel}
               </Link>
             </div>

@@ -18,6 +18,8 @@ export default function TroubleshootingPage() {
         eyebrow="Troubleshooting guides"
         title="Common Printer Problems & Step-by-Step Solutions"
         description="Select an issue below to read its common causes and practical troubleshooting steps. Need extra help? Submit a support request at any time."
+        bgImage="/images/printers/paper-tray-closeup.jpg"
+        bgAlt="Close-up of an unbranded printer paper tray, precision feed rollers and alignment guides"
         primaryCtaLabel="Get Technical Support"
         secondaryCta={{ label: "Printer Setup Guide", href: "/printer-setup" }}
       />
@@ -28,7 +30,6 @@ export default function TroubleshootingPage() {
         description="Tell us what your printer is doing and any steps you've already tried so our support team can review your request."
         secondaryHref="/faq"
         secondaryLabel="Browse FAQs"
-        bg="bg-white"
       />
     </>
   );

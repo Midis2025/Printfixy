@@ -54,10 +54,7 @@ export default function SupportModal({ open, presetIssue, onClose, onSubmitted }
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
           >
             {/* Header */}
-            <div className="relative shrink-0 overflow-hidden bg-navy px-5 pb-5 pt-5 text-white sm:px-7 sm:pt-6">
-              <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
-              <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/40 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-cyan/25 blur-3xl" />
+            <div className="relative shrink-0 overflow-hidden bg-gradient-to-r from-navy via-navy-2 to-navy-3 px-5 pb-5 pt-5 text-white sm:px-7 sm:pt-6">
               <div className="relative flex items-start gap-4 pr-10">
                 <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-cyan sm:flex">
                   <Printer className="h-5 w-5" aria-hidden="true" />

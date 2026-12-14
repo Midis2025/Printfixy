@@ -29,6 +29,8 @@ export default function FaqPage() {
         eyebrow="FAQ"
         title="Frequently Asked Questions"
         description="Find quick answers covering printer setup, wireless connectivity, printing errors, scanning issues and how support requests work."
+        bgImage="/images/printers/home-printer.jpg"
+        bgAlt="Compact unbranded desktop printer on a clean desk with paper loaded"
         primaryCtaLabel="Submit a Support Request"
         secondaryCta={{ label: "Troubleshooting Guides", href: "/troubleshooting" }}
       />
@@ -39,7 +41,6 @@ export default function FaqPage() {
         description="Send us the details of your printer issue through our support form or visit the Contact page."
         secondaryHref="/contact"
         secondaryLabel="Contact Us"
-        bg="bg-white"
       />
       <script
         type="application/ld+json"

@@ -25,18 +25,21 @@ export default function Services({
           </Reveal>
         )}
 
-        <ul className={`${hideHeading ? "" : "mt-14 "}grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4`}>
+        <ul className={`${hideHeading ? "" : "mt-14 "}grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4`}>
           {services.map((s, i) => {
             const Icon = s.icon;
             return (
-              <Reveal as="li" key={s.title} delay={(i % 4) * 0.06} className="h-full">
-                <article className="card group relative flex h-full flex-col p-6 transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[var(--shadow-lift)]">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-cyan/10 text-brand ring-1 ring-brand/10 transition-colors duration-300 group-hover:from-brand group-hover:to-cyan group-hover:text-white">
-                    <Icon className="h-[1.35rem] w-[1.35rem]" aria-hidden="true" />
-                  </span>
+              <Reveal as="li" key={s.title} delay={(i % 4) * 0.05} className="h-full">
+                <article className="group flex h-full flex-col rounded-2xl bg-white p-7 shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-medium text-muted">{s.issue}</span>
+                  </div>
                   <h3 className="mt-5 text-lg font-bold leading-snug text-ink">{s.title}</h3>
-                  <p className="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-muted">{s.description}</p>
-                  <div className="mt-5 flex items-center gap-4 border-t border-line pt-4 text-sm font-semibold">
+                  <p className="mt-2.5 flex-1 text-[0.9375rem] leading-relaxed text-muted">{s.description}</p>
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line/70 pt-4 text-sm font-semibold">
                     {s.href ? (
                       <Link href={s.href} className="inline-flex items-center gap-1.5 text-brand hover:text-brand-dark">
                         Learn More

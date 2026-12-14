@@ -94,8 +94,7 @@ export default function Chatbot() {
             style={{ transformOrigin: "bottom right" }}
           >
             {/* Header */}
-            <header className="relative flex shrink-0 items-center gap-3 overflow-hidden bg-navy px-4 py-3.5 text-white">
-              <div className="pointer-events-none absolute -right-10 -top-14 h-32 w-32 rounded-full bg-brand/50 blur-2xl" />
+            <header className="relative flex shrink-0 items-center gap-3 overflow-hidden bg-gradient-to-r from-navy to-navy-3 px-4 py-3.5 text-white">
               <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-cyan">
                 <Bot className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -250,15 +249,12 @@ export default function Chatbot() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Close support assistant" : "Open support assistant"}
-        className={`fixed bottom-4 right-4 z-[56] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-cyan text-white shadow-[0_14px_30px_-8px_rgb(37_99_235/0.65)] transition-opacity sm:bottom-6 sm:right-6 ${
+        className={`fixed bottom-4 right-4 z-[56] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-cyan text-white shadow-[0_14px_30px_-8px_rgb(37_99_235/0.55)] transition-opacity sm:bottom-6 sm:right-6 ${
           supportOpen ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
-        whileHover={{ scale: 1.06 }}
+        whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
       >
-        {!open && (
-          <span className="animate-pulse-ring absolute inset-0 rounded-full bg-brand/40" aria-hidden="true" />
-        )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={open ? "x" : "chat"}

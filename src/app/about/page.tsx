@@ -21,6 +21,8 @@ export default function AboutPage() {
         eyebrow="About us"
         title="Clear, Independent Printer Support Guidance"
         description="We focus on plain-language troubleshooting and an accessible support request process for everyday home and office printing needs."
+        bgImage="/images/printers/office-environment.jpg"
+        bgAlt="Modern architectural technology workspace with an unbranded multifunction printer and workstation"
         primaryCtaLabel="Get Technical Support"
         secondaryCta={{ label: "Explore Our Services", href: "/services" }}
       />
