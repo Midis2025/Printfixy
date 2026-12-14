@@ -97,10 +97,10 @@ export default function ContactPage() {
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-ink">Automated Support Assistant</h3>
+                    <h3 className="text-base font-bold text-ink">Fixy — Automated Support Assistant</h3>
                     <p className="mt-1 text-sm leading-relaxed text-muted">
-                      Have a quick question about offline errors, Wi-Fi setup or paper jams? Use the chat assistant in
-                      the bottom corner or check our guides.
+                      Have a quick question about offline errors, Wi-Fi setup or paper jams? Ask Fixy in the bottom
+                      corner or check our troubleshooting guides.
                     </p>
                     <Link
                       href="/troubleshooting"

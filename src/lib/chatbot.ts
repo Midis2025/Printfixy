@@ -19,13 +19,14 @@ type Intent = {
 };
 
 export const GREETING =
-  "Hi! Welcome to Printer Support. How can we help you today?";
+  "Hi! I'm Fixy, your printer support assistant. Having trouble with your printer? I can help you with setup, connectivity, printing issues and troubleshooting. What can I help you with today?";
 
 export const QUICK_REPLIES = [
   "My printer is offline.",
   "My printer is not printing.",
   "I need Wi-Fi setup help.",
-  "I need installation guidance.",
+  "I need printer installation guidance.",
+  "I'm experiencing print quality issues.",
   "I have another issue.",
 ];
 
@@ -204,9 +205,9 @@ const intents: Intent[] = [
   },
   {
     id: "greeting",
-    keywords: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening"],
+    keywords: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "fixy"],
     reply: {
-      text: "Hello! I can share general guidance for common printer problems. What's going on with your printer?",
+      text: "Hello! I'm Fixy, your automated printer support assistant. I can share general guidance for common printer problems. What's going on with your printer?",
       suggestions: QUICK_REPLIES.slice(0, 4),
     },
   },

@@ -93,7 +93,7 @@ export default function Contact() {
               </li>
               <li className="flex items-center gap-3 px-1 pt-1 text-sm text-slate-300">
                 <MessageCircle className="h-4 w-4 text-cyan" aria-hidden="true" />
-                Quick questions? Try the automated assistant in the corner.
+                Quick questions? Ask Fixy, our automated assistant in the corner.
               </li>
             </ul>
           </div>
