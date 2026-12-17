@@ -1,4 +1,4 @@
-# Printfixy: Printer Support Website
+# FixYourPrinting: Printer Support Website
 
 A brand-neutral printer technical support website built with Next.js (App Router), TypeScript, Tailwind CSS v4, Framer Motion and Lucide icons. It has one small backend endpoint for support request submissions.
 

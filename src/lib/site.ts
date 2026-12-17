@@ -6,7 +6,7 @@
  * change updates the header, hero, contact section, chatbot and footer.
  */
 export const site = {
-  name: "Printfixy",
+  name: "FixYourPrinting",
   tagline: "Printer support made simple",
   description:
     "Get help with printer setup, installation, wireless connectivity and common printing problems. Find practical guidance and submit a support request through our simple support platform.",

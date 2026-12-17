@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="container-x pb-24 pt-16 sm:pb-10 lg:pt-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr_1.2fr] lg:gap-8">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" aria-label="Printfixy home" className="inline-block rounded-lg">
+            <Link href="/" aria-label="FixYourPrinting home" className="inline-block rounded-lg">
               <Logo dark />
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-slate-400">

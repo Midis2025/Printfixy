@@ -59,7 +59,7 @@ export default function Navbar() {
             href="/"
             onClick={() => setOpen(false)}
             className="shrink-0 rounded-lg"
-            aria-label="Printfixy home"
+            aria-label="FixYourPrinting home"
           >
             <Logo dark />
           </Link>

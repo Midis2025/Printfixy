@@ -26,7 +26,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark />
       <span className={`font-display text-[1.3rem] font-extrabold tracking-tight ${dark ? "text-white" : "text-ink"}`}>
-        Print<span className="text-cyan">fixy</span>
+        FixYour<span className="text-cyan">Printing</span>
       </span>
     </span>
   );

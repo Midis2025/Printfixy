@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Printfixy: printer setup, connectivity and troubleshooting support";
+export const alt = "FixYourPrinting: printer setup, connectivity and troubleshooting support";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -31,7 +31,7 @@ export default function OpengraphImage() {
             }}
           />
           <div style={{ fontSize: 40, fontWeight: 800, display: "flex" }}>
-            Print<span style={{ color: "#06B6D4" }}>fixy</span>
+            FixYour<span style={{ color: "#06B6D4" }}>Printing</span>
           </div>
         </div>
         <div style={{ marginTop: 48, fontSize: 68, fontWeight: 800, lineHeight: 1.08, maxWidth: 900, display: "flex" }}>
