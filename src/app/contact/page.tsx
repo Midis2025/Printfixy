@@ -46,7 +46,7 @@ export default function ContactPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Toll-free number</p>
-                          {site.contactIsPlaceholder && (
+                          {site.phoneIsPlaceholder && (
                             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-800">
                               Demo Placeholder
                             </span>
@@ -61,7 +61,7 @@ export default function ContactPage() {
                             site.phoneDisplay
                           )}
                         </p>
-                        {site.contactIsPlaceholder && (
+                        {site.phoneIsPlaceholder && (
                           <p className="mt-1 text-xs leading-relaxed text-muted">
                             This demo placeholder number is not an active phone line. Please submit the support form.
                           </p>

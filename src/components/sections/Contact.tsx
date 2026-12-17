@@ -55,7 +55,7 @@ export default function Contact() {
                         site.phoneDisplay
                       )}
                     </p>
-                    {site.contactIsPlaceholder && (
+                    {site.phoneIsPlaceholder && (
                       <p className="mt-1 text-xs text-slate-400">Demo placeholder. This line is not yet active.</p>
                     )}
                   </div>

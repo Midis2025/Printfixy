@@ -6,8 +6,10 @@
 export type BotReply = {
   text: string;
   steps?: string[];
-  /** Show a button that opens the support request form. */
+  /** Show the "Still need assistance?" support options (call, live agent, support request). */
   offerForm?: boolean;
+  /** Leave the live agent option out of the support options (agents are known to be offline). */
+  noAgent?: boolean;
   /** Follow-up quick replies. */
   suggestions?: string[];
 };
@@ -179,10 +181,38 @@ const intents: Intent[] = [
     },
   },
   {
-    id: "contact",
-    keywords: ["contact", "phone", "call", "number", "email", "human", "person", "agent", "technician", "talk", "speak", "real person"],
+    id: "error",
+    keywords: ["error", "error code", "error message", "error light", "warning light", "blinking", "flashing"],
     reply: {
-      text: "I'm an automated assistant, so I can't connect you to a person directly. The best way to reach the support team is to submit a support request. They can review it and follow up using the contact details you provide. Note: the phone number shown on this site is currently a placeholder.",
+      text: "Printer error messages differ by model, but these general steps clear many of them:",
+      steps: [
+        "Write down the exact error code or message shown on the printer or computer.",
+        "Turn the printer off, unplug it for 30 seconds, then turn it back on.",
+        "Check for jammed paper, open covers and cartridges that aren't seated properly.",
+        "Make sure there is paper loaded and enough ink or toner.",
+        "Look up the exact code in the printer's manual or on the manufacturer's official support site.",
+      ],
+      offerForm: true,
+    },
+  },
+  {
+    id: "contact",
+    keywords: ["contact", "phone", "phone number", "support number", "call support", "toll-free", "toll free", "call", "number", "email", "human", "someone", "person", "agent", "technician", "talk", "speak", "real person"],
+    reply: {
+      // Replaced at runtime by contactReply(), which reflects the configured contact options.
+      text: "I'm an automated assistant, but our technical support team can help.",
+      offerForm: true,
+    },
+  },
+  {
+    id: "escalate",
+    keywords: [
+      "still need help", "still need assistance", "need more help", "need more assistance", "more assistance",
+      "further assistance", "further help", "did not fix", "didn't fix", "not fixed", "not resolved", "unresolved",
+      "still have the problem", "still having", "someone help", "can someone", "nothing works", "nothing worked",
+    ],
+    reply: {
+      text: "I'm sorry the problem isn't resolved yet. You don't have to keep troubleshooting on your own. Our technical support team can take it from here.",
       offerForm: true,
     },
   },
@@ -231,17 +261,30 @@ function normalize(s: string) {
   return ` ${s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim()} `;
 }
 
-/**
- * Used instead of the "contact" answer when live agent chat (LiveChat) is configured,
- * because Fixy can then hand the conversation over to a person.
- */
-const CONTACT_LIVE: BotReply = {
-  text: "I'm an automated assistant, but I can connect you with a live support agent right here in this chat. You can also submit a support request and the team can follow up using the contact details you provide. Note: the phone number shown on this site is currently a placeholder.",
-  offerForm: true,
+export type ReplyOptions = {
+  /** Live agent chat (LiveChat) is configured. */
+  liveAgent?: boolean;
+  /** A verified support phone number is configured. */
+  phone?: boolean;
 };
 
+/** The "contact" answer only mentions the ways of reaching the team that actually exist. */
+export function contactReply({ liveAgent, phone }: ReplyOptions): BotReply {
+  const ways: string[] = [];
+  if (phone) ways.push("call our independent technical support line");
+  if (liveAgent) ways.push("chat with a live agent right here");
+  ways.push("submit a support request and the team can follow up using the contact details you provide");
+  const list = ways.length > 1 ? `${ways.slice(0, -1).join(", ")} or ${ways[ways.length - 1]}` : ways[0];
+  return {
+    text: `I'm an automated assistant, but our technical support team can help. You can ${list}.${
+      phone ? "" : " A support phone line isn't available at the moment."
+    }`,
+    offerForm: true,
+  };
+}
+
 /** Score each intent by matched keywords; longer phrases weigh more. */
-export function getBotReply(message: string, options: { liveAgent?: boolean } = {}): BotReply {
+export function getBotReply(message: string, options: ReplyOptions = {}): BotReply {
   const text = normalize(message);
   if (text.trim().length === 0) return FALLBACK;
 
@@ -255,6 +298,6 @@ export function getBotReply(message: string, options: { liveAgent?: boolean } = 
     if (score > 0 && (!best || score > best.score)) best = { intent, score };
   }
   if (!best) return FALLBACK;
-  if (options.liveAgent && best.intent.id === "contact") return CONTACT_LIVE;
+  if (best.intent.id === "contact") return contactReply(options);
   return best.intent.reply;
 }

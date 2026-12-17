@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, ClipboardList, Headset, MessageCircle, RotateCcw, Send, X } from "lucide-react";
-import { GREETING, QUICK_REPLIES, getBotReply, type BotReply } from "@/lib/chatbot";
+import { Bot, Check, ClipboardList, Copy, Headset, MessageCircle, Phone, RotateCcw, Send, X } from "lucide-react";
+import { GREETING, QUICK_REPLIES, contactReply, getBotReply, type BotReply } from "@/lib/chatbot";
 import {
   AGENT_CHIP,
   CANCEL_CHIP,
@@ -27,6 +27,7 @@ import {
   type LiveMessage,
   type LiveStatus,
 } from "@/lib/live-agent";
+import { site } from "@/lib/site";
 import { sanitizeText } from "@/lib/validation";
 import { storage } from "./hooks";
 import { useSupport } from "./support/SupportProvider";
@@ -57,8 +58,11 @@ const LIVE_REPLIES = {
     text: "Thanks! I'm connecting you with a live support agent and have passed along your details. Please stay on this chat. You can add more information while you wait.",
   },
   offline: {
-    text: "Our support agents are offline right now. You can submit a support request and the team can follow up using the contact details you provide, or keep going with me in the meantime.",
+    text: `Our live agents are offline right now. You can ${
+      site.phoneDial ? "call our technical support line or " : ""
+    }submit a support request and the team can follow up, or keep going with me in the meantime.`,
     offerForm: true,
+    noAgent: true,
     suggestions: QUICK_REPLIES.slice(0, 3),
   },
   resolved: {
@@ -66,7 +70,9 @@ const LIVE_REPLIES = {
     suggestions: [AGENT_CHIP, ...QUICK_REPLIES.slice(0, 2)],
   },
   error: {
-    text: "Sorry, I couldn't connect you to a live agent right now. Please try again in a moment, or submit a support request and the team can follow up.",
+    text: `Sorry, I couldn't connect you to a live agent right now. Please try again in a moment, or ${
+      site.phoneDial ? "call our technical support line or " : ""
+    }submit a support request and the team can follow up.`,
     offerForm: true,
     suggestions: [AGENT_CHIP],
   },
@@ -81,6 +87,114 @@ const LIVE_REPLIES = {
     text: "You're sending messages very quickly. Please wait a few seconds and try again.",
   },
 } satisfies Record<string, BotReply>;
+
+/** Same styling as the original "Submit a support request" button. */
+const SUPPORT_BUTTON =
+  "inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white";
+
+/**
+ * Compact escalation options shown once under a troubleshooting answer.
+ * The call option only exists when a verified number is configured, and nothing
+ * here dials, navigates or opens anything until the customer clicks.
+ */
+function SupportOptions({
+  showAgent,
+  onAgent,
+  onForm,
+}: {
+  showAgent: boolean;
+  onAgent: () => void;
+  onForm: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
+
+  function showCopied() {
+    setCopied(true);
+    window.clearTimeout(resetTimer.current);
+    resetTimer.current = window.setTimeout(() => setCopied(false), 2_000);
+  }
+
+  /** Older browsers and blocked clipboard permissions: copy through a temporary field. */
+  function copyWithSelection() {
+    const field = document.createElement("textarea");
+    field.value = site.phoneDisplay;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    field.remove();
+    if (ok) showCopied();
+  }
+
+  function copyNumber() {
+    if (!navigator.clipboard) {
+      copyWithSelection();
+      return;
+    }
+    navigator.clipboard.writeText(site.phoneDisplay).then(showCopied, copyWithSelection);
+  }
+
+  return (
+    <div className="mt-3 border-t border-line/70 pt-3">
+      <p className="text-xs font-semibold text-ink">Still need assistance?</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+        Our technical support team is here to help you with further troubleshooting.
+      </p>
+      <div className="mt-2.5 flex flex-col items-start gap-2">
+        {site.phoneDial && (
+          <div>
+            <a
+              href={`tel:${site.phoneDial}`}
+              className={SUPPORT_BUTTON}
+              aria-label={`Call ${site.name} toll-free technical support at ${site.phoneDisplay}`}
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              Call Toll-Free Support
+            </a>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.7rem] leading-relaxed text-slate-500">
+              <span>
+                {site.name} independent technical support:{" "}
+                <span className="whitespace-nowrap font-semibold text-ink">{site.phoneDisplay}</span>
+              </span>
+              <button
+                type="button"
+                onClick={copyNumber}
+                className="hidden items-center gap-1 font-semibold text-brand hover:underline sm:inline-flex"
+              >
+                {copied ? (
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                )}
+                <span aria-live="polite">{copied ? "Copied" : "Copy number"}</span>
+              </button>
+            </p>
+          </div>
+        )}
+        {showAgent && (
+          <button type="button" onClick={onAgent} className={SUPPORT_BUTTON}>
+            <Headset className="h-3.5 w-3.5" aria-hidden="true" />
+            Chat with a Live Agent
+          </button>
+        )}
+        <button type="button" onClick={onForm} className={SUPPORT_BUTTON}>
+          <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+          Submit a Support Request
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const NOOP_HANDLERS: LiveHandlers = { onStatus() {}, onMessage() {}, onTyping() {} };
 
@@ -367,7 +481,9 @@ export default function Chatbot() {
     }
 
     setTyping(true);
-    const reply = getBotReply(clean, { liveAgent: LIVE_CONFIG !== null });
+    const options = { liveAgent: LIVE_CONFIG !== null, phone: site.phoneDial !== "" };
+    // Asking for a person always gets the contact options, never a troubleshooting guide.
+    const reply = wantsHuman(clean) ? contactReply(options) : getBotReply(clean, options);
     const delay = 650 + Math.min(900, reply.text.length * 4);
     timers.current.push(
       window.setTimeout(() => {
@@ -515,24 +631,11 @@ export default function Chatbot() {
                           </ol>
                         )}
                         {m.reply?.offerForm && (
-                          <button
-                            type="button"
-                            onClick={() => openSupport()}
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
-                          >
-                            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                            Submit a support request
-                          </button>
-                        )}
-                        {m.reply?.offerForm && canOfferAgent && (
-                          <button
-                            type="button"
-                            onClick={() => send(AGENT_CHIP)}
-                            className="mt-2 flex w-fit items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
-                          >
-                            <Headset className="h-3.5 w-3.5" aria-hidden="true" />
-                            Chat with a live agent
-                          </button>
+                          <SupportOptions
+                            showAgent={canOfferAgent && !m.reply.noAgent}
+                            onAgent={() => send(AGENT_CHIP)}
+                            onForm={() => openSupport()}
+                          />
                         )}
                       </div>
                       {m.id === lastBotId && !typing && m.reply?.suggestions && (

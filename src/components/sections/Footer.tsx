@@ -74,7 +74,7 @@ export default function Footer() {
             </li>
             {site.contactIsPlaceholder && (
               <li className="text-xs leading-relaxed text-slate-500">
-                Phone number and email shown are placeholders. Please use the{" "}
+                {site.phoneIsPlaceholder ? "Phone number and email shown are placeholders." : "The email address shown is a placeholder."} Please use the{" "}
                 <Link href="/contact" className="text-slate-300 underline underline-offset-2 hover:text-white">
                   support request form
                 </Link>

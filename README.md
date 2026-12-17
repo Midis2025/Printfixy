@@ -20,6 +20,7 @@ See `.env.example`.
 | `DATABASE_URL` | Yes in production | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, etc.) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Public URL used for canonical links, sitemap and Open Graph |
 | `ALLOW_LOCAL_SQLITE` | No | `true` lets `next start` use the SQLite fallback locally. Never on serverless hosts. |
+| `NEXT_PUBLIC_SUPPORT_PHONE` | For phone support | Verified toll-free support number, e.g. `1-800-555-0123` or `+18005550123`. Shown as written in the header, footer, contact page and chatbot, and used for tap-to-call. Empty = demo placeholder on the site and no call option in Fixy. |
 | `NEXT_PUBLIC_LIVECHAT_ORGANIZATION_ID` | For live agents | LiveChat organization ID (UUID). Public identifier. |
 | `NEXT_PUBLIC_LIVECHAT_CLIENT_ID` | For live agents | Client ID of a LiveChat "Web app (frontend)" application. Public identifier. |
 | `NEXT_PUBLIC_LIVECHAT_GROUP_ID` | No | Numeric LiveChat group to route chats to (default `0`). |
@@ -58,10 +59,9 @@ Protection: server-side validation and sanitisation (shared rules in `src/lib/va
 
 Edit `src/lib/site.ts`:
 
-- `phoneDisplay`: the number shown on the site (currently `1-800-XXX-XXXX`)
-- `phoneDial`: set to a dialable number (e.g. `+18005551234`) to enable tap-to-call
+- Phone: set `NEXT_PUBLIC_SUPPORT_PHONE` (see above). `phoneDisplay`, `phoneDial` and `phoneIsPlaceholder` are derived from it.
 - `email`: support email
-- `contactIsPlaceholder`: set to `false` to remove the "Demo" and "placeholder" labels
+- `contactIsPlaceholder`: set to `false` to remove the email "placeholder" labels
 
 ## Structure
 

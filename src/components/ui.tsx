@@ -47,14 +47,14 @@ export function PhoneNumber({
   showDemoLabel?: boolean;
   demoClassName?: string;
 }) {
-  const label = site.contactIsPlaceholder
+  const label = site.phoneIsPlaceholder
     ? `${site.phoneDisplay} (demo placeholder number, not yet active)`
     : `Call ${site.phoneDisplay}`;
   const inner = (
     <>
       <Phone className={iconClassName} aria-hidden="true" />
       <span>{site.phoneDisplay}</span>
-      {showDemoLabel && site.contactIsPlaceholder && (
+      {showDemoLabel && site.phoneIsPlaceholder && (
         <span
           className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider ${demoClassName}`}
           aria-hidden="true"
