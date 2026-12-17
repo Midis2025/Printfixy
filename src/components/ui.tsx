@@ -47,7 +47,7 @@ export function PhoneNumber({
   showDemoLabel?: boolean;
   demoClassName?: string;
 }) {
-  if (!site.phoneDial) return null;
+  if (!site.phoneDisplay) return null;
   const label = site.phoneIsPlaceholder
     ? `${site.phoneDisplay} (demo placeholder number, not yet active)`
     : `Call ${site.phoneDisplay}`;

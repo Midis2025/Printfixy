@@ -90,7 +90,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {site.phoneDial && (
+            {site.phoneDisplay && (
               <span className="hidden min-[420px]:block lg:hidden xl:block">
                 <PhoneNumber className="text-sm font-semibold text-white" iconClassName="h-4 w-4 text-cyan" />
               </span>

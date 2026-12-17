@@ -12,11 +12,16 @@
  * When it is missing or not a valid number, no phone number or call option is
  * shown anywhere.
  */
-function readSupportPhone(): { display: string; dial: string } | null {
+function readSupportPhone(): { display: string; dial: string; demo: boolean } | null {
   const raw = (process.env.NEXT_PUBLIC_SUPPORT_PHONE || "").trim();
   if (!raw || raw.length > 25 || !/^\+?[0-9\s().-]+$/.test(raw)) return null;
   const digits = raw.replace(/\D/g, "");
   if (digits.length < 7 || digits.length > 15) return null;
+  // 555-0100 to 555-0199 is reserved for fiction. Such a number is a local demo only:
+  // it is labelled "Demo", never becomes a tel: link, and production builds ignore it.
+  if (/^1?\d{3}55501\d{2}$/.test(digits)) {
+    return process.env.NODE_ENV === "production" ? null : { display: raw, dial: "", demo: true };
+  }
   // North American numbers written without a country code get +1; others must include "+".
   const dial = raw.startsWith("+")
     ? `+${digits}`
@@ -25,7 +30,7 @@ function readSupportPhone(): { display: string; dial: string } | null {
       : digits.length === 11 && digits.startsWith("1")
         ? `+${digits}`
         : digits;
-  return { display: raw, dial };
+  return { display: raw, dial, demo: false };
 }
 
 const supportPhone = readSupportPhone();
@@ -41,8 +46,8 @@ export const site = {
   phoneDisplay: supportPhone ? supportPhone.display : "",
   /** Dialable form used in tel: links. Empty = no verified number, so no tel: link anywhere. */
   phoneDial: supportPhone ? supportPhone.dial : "",
-  /** True until NEXT_PUBLIC_SUPPORT_PHONE holds a valid number. */
-  phoneIsPlaceholder: supportPhone === null,
+  /** True for a fictional demo number (local development only): shown with a "Demo" label, not dialable. */
+  phoneIsPlaceholder: supportPhone !== null && supportPhone.demo,
   /** Demo placeholder email address. */
   email: "support@example.com",
   /** Set to false once the real email address is configured. */

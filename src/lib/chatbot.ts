@@ -10,6 +10,8 @@ export type BotReply = {
   offerForm?: boolean;
   /** Leave the live agent option out of the support options (agents are known to be offline). */
   noAgent?: boolean;
+  /** Welcome message: show the "Need additional assistance?" options below the quick replies. */
+  supportIntro?: boolean;
   /** Follow-up quick replies. */
   suggestions?: string[];
 };

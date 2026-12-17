@@ -39,7 +39,7 @@ export default function Contact() {
             </div>
 
             <ul className="grid gap-3.5">
-              {site.phoneDial && (
+              {site.phoneDisplay && (
                 <li className="rounded-2xl bg-white/[0.05] p-5 backdrop-blur-sm">
                   <div className="flex items-start gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-cyan">

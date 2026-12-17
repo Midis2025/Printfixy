@@ -59,7 +59,7 @@ const LIVE_REPLIES = {
   },
   offline: {
     text: `Our live agents are offline right now. You can ${
-      site.phoneDial ? "call our technical support line or " : ""
+      site.phoneDisplay ? "call our technical support line or " : ""
     }submit a support request and the team can follow up, or keep going with me in the meantime.`,
     offerForm: true,
     noAgent: true,
@@ -71,7 +71,7 @@ const LIVE_REPLIES = {
   },
   error: {
     text: `Sorry, I couldn't connect you to a live agent right now. Please try again in a moment, or ${
-      site.phoneDial ? "call our technical support line or " : ""
+      site.phoneDisplay ? "call our technical support line or " : ""
     }submit a support request and the team can follow up.`,
     offerForm: true,
     suggestions: [AGENT_CHIP],
@@ -92,17 +92,30 @@ const LIVE_REPLIES = {
 const SUPPORT_BUTTON =
   "inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white";
 
+const SUPPORT_BUTTON_DISABLED =
+  "inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand opacity-60";
+
+type AgentOption = "available" | "unavailable" | "hidden";
+
 /**
  * Compact escalation options shown once under a troubleshooting answer.
  * The call option only exists when a verified number is configured, and nothing
  * here dials, navigates or opens anything until the customer clicks.
  */
 function SupportOptions({
-  showAgent,
+  title,
+  description,
+  standalone = false,
+  agent,
   onAgent,
   onForm,
 }: {
-  showAgent: boolean;
+  title: string;
+  description?: string;
+  /** Rendered on its own (welcome screen) instead of at the end of an answer. */
+  standalone?: boolean;
+  /** "unavailable" shows the option disabled; "hidden" leaves it out. */
+  agent: AgentOption;
   onAgent: () => void;
   onForm: () => void;
 }) {
@@ -145,26 +158,40 @@ function SupportOptions({
   }
 
   return (
-    <div className="mt-3 border-t border-line/70 pt-3">
-      <p className="text-xs font-semibold text-ink">Still need assistance?</p>
-      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-        Our technical support team is here to help you with further troubleshooting.
-      </p>
+    <div className={standalone ? "" : "mt-3 border-t border-line/70 pt-3"}>
+      <p className="text-xs font-semibold text-ink">{title}</p>
+      {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{description}</p>}
       <div className="mt-2.5 flex flex-col items-start gap-2">
-        {site.phoneDial && (
+        {site.phoneDisplay && (
           <div>
-            <a
-              href={`tel:${site.phoneDial}`}
-              className={SUPPORT_BUTTON}
-              aria-label={`Call ${site.name} toll-free technical support at ${site.phoneDisplay}`}
-            >
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              Call Toll-Free Support
-            </a>
+            {site.phoneDial ? (
+              <a
+                href={`tel:${site.phoneDial}`}
+                className={SUPPORT_BUTTON}
+                aria-label={`Call ${site.name} toll-free technical support at ${site.phoneDisplay}`}
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                Call Toll-Free Support
+              </a>
+            ) : (
+              // Demo number (local development): shown for layout, but calling is disabled.
+              <button
+                type="button"
+                disabled
+                title="Demo number: calling is disabled"
+                className={SUPPORT_BUTTON_DISABLED}
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                Call Toll-Free Support
+              </button>
+            )}
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.7rem] leading-relaxed text-slate-500">
               <span>
                 {site.name} independent technical support:{" "}
-                <span className="whitespace-nowrap font-semibold text-ink">{site.phoneDisplay}</span>
+                <span className="whitespace-nowrap font-semibold text-ink">
+                  {site.phoneDisplay}
+                  {site.phoneIsPlaceholder && " (Demo)"}
+                </span>
               </span>
               <button
                 type="button"
@@ -181,10 +208,22 @@ function SupportOptions({
             </p>
           </div>
         )}
-        {showAgent && (
+        {agent === "available" && (
           <button type="button" onClick={onAgent} className={SUPPORT_BUTTON}>
             <Headset className="h-3.5 w-3.5" aria-hidden="true" />
             Chat with a Live Agent
+          </button>
+        )}
+        {agent === "unavailable" && (
+          <button
+            type="button"
+            disabled
+            title="Live agent chat is not configured yet"
+            className={SUPPORT_BUTTON_DISABLED}
+          >
+            <Headset className="h-3.5 w-3.5" aria-hidden="true" />
+            Chat with a Live Agent
+            <span className="font-medium">(unavailable)</span>
           </button>
         )}
         <button type="button" onClick={onForm} className={SUPPORT_BUTTON}>
@@ -200,7 +239,7 @@ const NOOP_HANDLERS: LiveHandlers = { onStatus() {}, onMessage() {}, onTyping() 
 
 let nextId = 1;
 const initialMessages = (): Message[] => [
-  { id: nextId++, from: "bot", reply: { text: GREETING, suggestions: QUICK_REPLIES } },
+  { id: nextId++, from: "bot", reply: { text: GREETING, suggestions: QUICK_REPLIES, supportIntro: true } },
 ];
 
 export default function Chatbot() {
@@ -481,7 +520,7 @@ export default function Chatbot() {
     }
 
     setTyping(true);
-    const options = { liveAgent: LIVE_CONFIG !== null, phone: site.phoneDial !== "" };
+    const options = { liveAgent: LIVE_CONFIG !== null, phone: site.phoneDisplay !== "" };
     // Asking for a person always gets the contact options, never a troubleshooting guide.
     const reply = wantsHuman(clean) ? contactReply(options) : getBotReply(clean, options);
     const delay = 650 + Math.min(900, reply.text.length * 4);
@@ -512,6 +551,13 @@ export default function Chatbot() {
 
   const lastBotId = [...messages].reverse().find((m) => m.from !== "user")?.id;
   const canOfferAgent = LIVE_CONFIG !== null && !liveActive && !intake && !typing;
+  // Without LiveChat configured the option is shown disabled in development (so the full
+  // layout can be reviewed) and left out of production builds. It never fakes a connection.
+  const agentOption: AgentOption = canOfferAgent
+    ? "available"
+    : LIVE_CONFIG === null && process.env.NODE_ENV !== "production"
+      ? "unavailable"
+      : "hidden";
   const subtitle =
     live.status === "connected"
       ? `Chatting with ${live.agentName}`
@@ -632,7 +678,9 @@ export default function Chatbot() {
                         )}
                         {m.reply?.offerForm && (
                           <SupportOptions
-                            showAgent={canOfferAgent && !m.reply.noAgent}
+                            title="Still need assistance?"
+                            description="Our technical support team is here to help you with further troubleshooting."
+                            agent={m.reply.noAgent ? "hidden" : agentOption}
                             onAgent={() => send(AGENT_CHIP)}
                             onForm={() => openSupport()}
                           />
@@ -650,6 +698,17 @@ export default function Chatbot() {
                               {s}
                             </button>
                           ))}
+                        </div>
+                      )}
+                      {m.id === lastBotId && m.reply?.supportIntro && !intake && (
+                        <div className="mt-2.5 rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-sm">
+                          <SupportOptions
+                            standalone
+                            title="Need additional assistance?"
+                            agent={agentOption}
+                            onAgent={() => send(AGENT_CHIP)}
+                            onForm={() => openSupport()}
+                          />
                         </div>
                       )}
                     </div>

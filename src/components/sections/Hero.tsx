@@ -75,7 +75,7 @@ export default function Hero() {
               showDemoLabel
               demoClassName="bg-white/15 text-slate-200"
             />
-            {site.phoneDial && <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />}
+            {site.phoneDisplay && <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />}
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {topics.map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5">

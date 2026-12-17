@@ -58,9 +58,14 @@ export default function Footer() {
           </FooterCol>
 
           <FooterCol title="Contact">
-            {site.phoneDial && (
+            {site.phoneDisplay && (
               <li>
-                <PhoneNumber className="font-semibold text-white" iconClassName="h-4 w-4 text-cyan" />
+                <PhoneNumber
+                  className="font-semibold text-white"
+                  iconClassName="h-4 w-4 text-cyan"
+                  showDemoLabel
+                  demoClassName="bg-white/10 text-slate-300"
+                />
               </li>
             )}
             <li>

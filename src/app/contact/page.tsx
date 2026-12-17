@@ -38,7 +38,7 @@ export default function ContactPage() {
                 </p>
 
                 <ul className="mt-6 space-y-4">
-                  {site.phoneDial && (
+                  {site.phoneDisplay && (
                     <li className="rounded-xl bg-surface p-4">
                       <div className="flex items-start gap-3.5">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-brand">
