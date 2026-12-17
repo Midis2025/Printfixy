@@ -20,6 +20,24 @@ See `.env.example`.
 | `DATABASE_URL` | Yes in production | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, etc.) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Public URL used for canonical links, sitemap and Open Graph |
 | `ALLOW_LOCAL_SQLITE` | No | `true` lets `next start` use the SQLite fallback locally. Never on serverless hosts. |
+| `NEXT_PUBLIC_LIVECHAT_ORGANIZATION_ID` | For live agents | LiveChat organization ID (UUID). Public identifier. |
+| `NEXT_PUBLIC_LIVECHAT_CLIENT_ID` | For live agents | Client ID of a LiveChat "Web app (frontend)" application. Public identifier. |
+| `NEXT_PUBLIC_LIVECHAT_GROUP_ID` | No | Numeric LiveChat group to route chats to (default `0`). |
+| `NEXT_PUBLIC_LIVECHAT_REGION` | No | `dal` (default) or `fra`, matching the LiveChat license data center. |
+
+`NEXT_PUBLIC_` values are inlined at build time, so redeploy after changing them.
+
+## Live agent handoff (LiveChat by Text)
+
+Fixy can hand a conversation to a human agent using the official `@livechat/customer-sdk`. Agents answer in the LiveChat dashboard and their replies appear inside the existing Fixy panel. The default LiveChat widget is never loaded.
+
+- Without the two required variables, Fixy stays an automated-only assistant.
+- The SDK is loaded and connected only when a visitor asks for a person (or to restore a live chat after a refresh).
+- Fixy collects printer brand, model, operating system and issue, then starts the chat with a context message and customer session fields. Automated answers pause until the chat ends.
+- When agents are offline, Fixy offers the existing support request form.
+- No LiveChat secret, token or webhook is used. Do not add a Personal Access Token to this project.
+
+LiveChat setup: create a "Web app (frontend, e.g. JavaScript)" app in the [Developer Console](https://platform.text.com/console/), give it the `customers:own` scope, add the site URL (and `http://localhost:3000` for development) to the Redirect URI whitelist, and install the app on your own license. Code: `src/lib/livechat.ts`, `src/lib/live-agent.ts`, `src/components/Chatbot.tsx`.
 
 The `support_requests` table is created automatically on first submission. `db/schema.sql` contains the same schema if you prefer to create it yourself.
 

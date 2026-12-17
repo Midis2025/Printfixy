@@ -231,8 +231,17 @@ function normalize(s: string) {
   return ` ${s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim()} `;
 }
 
+/**
+ * Used instead of the "contact" answer when live agent chat (LiveChat) is configured,
+ * because Fixy can then hand the conversation over to a person.
+ */
+const CONTACT_LIVE: BotReply = {
+  text: "I'm an automated assistant, but I can connect you with a live support agent right here in this chat. You can also submit a support request and the team can follow up using the contact details you provide. Note: the phone number shown on this site is currently a placeholder.",
+  offerForm: true,
+};
+
 /** Score each intent by matched keywords; longer phrases weigh more. */
-export function getBotReply(message: string): BotReply {
+export function getBotReply(message: string, options: { liveAgent?: boolean } = {}): BotReply {
   const text = normalize(message);
   if (text.trim().length === 0) return FALLBACK;
 
@@ -245,5 +254,7 @@ export function getBotReply(message: string): BotReply {
     }
     if (score > 0 && (!best || score > best.score)) best = { intent, score };
   }
-  return best ? best.intent.reply : FALLBACK;
+  if (!best) return FALLBACK;
+  if (options.liveAgent && best.intent.id === "contact") return CONTACT_LIVE;
+  return best.intent.reply;
 }

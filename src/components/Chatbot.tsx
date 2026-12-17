@@ -2,15 +2,87 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, ClipboardList, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { Bot, ClipboardList, Headset, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { GREETING, QUICK_REPLIES, getBotReply, type BotReply } from "@/lib/chatbot";
+import {
+  AGENT_CHIP,
+  CANCEL_CHIP,
+  INTAKE_ORDER,
+  INTAKE_QUESTIONS,
+  SKIP_CHIP,
+  cleanAnswer,
+  detectContext,
+  getLiveChatConfig,
+  wantsHuman,
+  type CustomerContext,
+  type IntakeField,
+  type TranscriptLine,
+} from "@/lib/livechat";
+import {
+  LiveAgent,
+  LiveAgentError,
+  hasPendingLiveChat,
+  type LiveDetail,
+  type LiveHandlers,
+  type LiveMessage,
+  type LiveStatus,
+} from "@/lib/live-agent";
+import { sanitizeText } from "@/lib/validation";
 import { storage } from "./hooks";
 import { useSupport } from "./support/SupportProvider";
 
-type Message = { id: number; from: "bot" | "user"; reply?: BotReply; text?: string };
+type Message = {
+  id: number;
+  from: "bot" | "user" | "agent";
+  reply?: BotReply;
+  text?: string;
+  /** Live agent messages only. */
+  agentName?: string;
+  link?: { href: string; label: string };
+  /** LiveChat event id, used to never render the same event twice. */
+  key?: string;
+};
+
+type Live = { status: "idle" | "waiting" | "connected"; agentName?: string; queuePosition?: number };
+type Intake = { pending: IntakeField[]; context: CustomerContext };
 
 const AUTO_OPEN_DELAY_MS = 2_000;
 const KEY_AUTO_OPENED = "pf_fixy_auto_opened";
+
+/** null when the LiveChat environment variables are not set: Fixy then behaves exactly as before. */
+const LIVE_CONFIG = getLiveChatConfig();
+
+const LIVE_REPLIES = {
+  waiting: {
+    text: "Thanks! I'm connecting you with a live support agent and have passed along your details. Please stay on this chat. You can add more information while you wait.",
+  },
+  offline: {
+    text: "Our support agents are offline right now. You can submit a support request and the team can follow up using the contact details you provide, or keep going with me in the meantime.",
+    offerForm: true,
+    suggestions: QUICK_REPLIES.slice(0, 3),
+  },
+  resolved: {
+    text: "This live chat has ended. Thanks for chatting with us. I'm Fixy, the automated assistant, and I'm here if you need anything else.",
+    suggestions: [AGENT_CHIP, ...QUICK_REPLIES.slice(0, 2)],
+  },
+  error: {
+    text: "Sorry, I couldn't connect you to a live agent right now. Please try again in a moment, or submit a support request and the team can follow up.",
+    offerForm: true,
+    suggestions: [AGENT_CHIP],
+  },
+  cancelled: {
+    text: "No problem, I've cancelled that. What else can I help you with?",
+    suggestions: QUICK_REPLIES.slice(0, 4),
+  },
+  sendFailed: {
+    text: "That message couldn't be delivered. Please check your connection and send it again.",
+  },
+  rateLimited: {
+    text: "You're sending messages very quickly. Please wait a few seconds and try again.",
+  },
+} satisfies Record<string, BotReply>;
+
+const NOOP_HANDLERS: LiveHandlers = { onStatus() {}, onMessage() {}, onTyping() {} };
 
 let nextId = 1;
 const initialMessages = (): Message[] => [
@@ -22,12 +94,23 @@ export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
+  const [live, setLive] = useState<Live>({ status: "idle" });
+  const [intake, setIntake] = useState<Intake | null>(null);
+  const [agentTyping, setAgentTyping] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timers = useRef<number[]>([]);
   const autoOpenTimer = useRef<number | null>(null);
   const openedManually = useRef(false);
+  const agentRef = useRef<LiveAgent | null>(null);
+  const handlersRef = useRef<LiveHandlers>(NOOP_HANDLERS);
+  const messagesRef = useRef<Message[]>(messages);
+  const openRef = useRef(open);
+  /** Last live status announced in the conversation, so reconnects don't repeat it. */
+  const announced = useRef("");
   const { openSupport, isOpen: supportOpen } = useSupport();
+
+  const liveActive = live.status !== "idle";
 
   const closeChat = useCallback(() => {
     storage.set("session", KEY_AUTO_OPENED, "1");
@@ -73,7 +156,7 @@ export default function Chatbot() {
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [messages, typing, open]);
+  }, [messages, typing, agentTyping, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -94,13 +177,197 @@ export default function Chatbot() {
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
+  /* ------------------------------ Live agent ------------------------------ */
+
+  function pushBot(reply: BotReply) {
+    setMessages((m) => [...m, { id: nextId++, from: "bot", reply }]);
+  }
+
+  /** Bring the panel forward when something happens in a live chat. */
+  function revealChat() {
+    if (openRef.current) return;
+    storage.set("session", KEY_AUTO_OPENED, "1");
+    setOpen(true);
+  }
+
+  function onLiveStatus(status: LiveStatus, detail: LiveDetail) {
+    setTyping(false);
+    if (status === "waiting" || status === "connected") {
+      setLive({ status, ...detail });
+      const key = status === "connected" ? `connected:${detail.agentName}` : "waiting";
+      if (announced.current !== key) {
+        announced.current = key;
+        pushBot(
+          status === "connected"
+            ? { text: `${detail.agentName} has joined the chat. You're now chatting with a live support agent.` }
+            : LIVE_REPLIES.waiting
+        );
+      }
+      revealChat();
+      return;
+    }
+    announced.current = "";
+    setLive({ status: "idle" });
+    setIntake(null);
+    setAgentTyping(false);
+    if (status !== "idle") pushBot(LIVE_REPLIES[status]);
+  }
+
+  function onLiveMessage(message: LiveMessage) {
+    setMessages((m) =>
+      m.some((x) => x.key === message.key) ? m : [...m, { id: nextId++, ...message }]
+    );
+    if (message.from !== "agent") return;
+    setAgentTyping(false);
+    revealChat();
+  }
+
+  function onLiveTyping(isTyping: boolean) {
+    setAgentTyping(isTyping);
+  }
+
+  // Keep refs current for the long-lived LiveAgent callbacks.
+  useEffect(() => {
+    handlersRef.current = { onStatus: onLiveStatus, onMessage: onLiveMessage, onTyping: onLiveTyping };
+    messagesRef.current = messages;
+    openRef.current = open;
+  });
+
+  // One LiveChat controller per page. It connects only when a visitor asks for a
+  // person, or to restore a live chat that was in progress before a refresh.
+  useEffect(() => {
+    if (!LIVE_CONFIG) return;
+    const agent = new LiveAgent(LIVE_CONFIG, () => handlersRef.current);
+    agentRef.current = agent;
+    if (hasPendingLiveChat()) void agent.restore();
+    return () => {
+      agentRef.current = null;
+      agent.destroy();
+    };
+  }, []);
+
+  // Tell LiveChat the customer has read the agent's messages.
+  useEffect(() => {
+    if (open && liveActive) agentRef.current?.markSeen();
+  }, [open, liveActive, messages]);
+
+  function askIntake(field: IntakeField, first: boolean) {
+    const question = INTAKE_QUESTIONS[field];
+    pushBot({
+      text: first
+        ? `A support agent is available. Before I connect you, a few quick questions. ${question.text}`
+        : question.text,
+      suggestions: question.suggestions,
+    });
+  }
+
+  function startLive(context: CustomerContext) {
+    const agent = agentRef.current;
+    if (!agent) return;
+    const transcript: TranscriptLine[] = messagesRef.current
+      .filter((m) => m.from !== "agent")
+      .map((m) => ({
+        from: m.from === "user" ? ("Customer" as const) : ("Fixy" as const),
+        text: (m.from === "user" ? m.text : m.reply?.text) || "",
+      }));
+    setTyping(true);
+    void agent.start(context, transcript).finally(() => setTyping(false));
+  }
+
+  /** Check agent availability, then collect any details Fixy doesn't have yet. */
+  function requestAgent() {
+    const agent = agentRef.current;
+    if (!agent || liveActive || intake || typing) return;
+    timers.current.forEach((t) => window.clearTimeout(t));
+    setTyping(true);
+    agent.connect().then(
+      (availability) => {
+        setTyping(false);
+        if (availability === "offline") {
+          pushBot(LIVE_REPLIES.offline);
+          return;
+        }
+        const context = detectContext(
+          messagesRef.current.filter((m) => m.from === "user").map((m) => m.text || "")
+        );
+        const pending = INTAKE_ORDER.filter((field) => !context[field]);
+        if (pending.length === 0) {
+          startLive(context);
+        } else {
+          setIntake({ pending, context });
+          askIntake(pending[0], true);
+        }
+      },
+      (err: unknown) => {
+        if (err instanceof LiveAgentError && err.code === "CANCELLED") return;
+        setTyping(false);
+        pushBot(LIVE_REPLIES.error);
+      }
+    );
+  }
+
+  function answerIntake(current: Intake, answer: string) {
+    const lower = answer.toLowerCase();
+    if (lower === CANCEL_CHIP.toLowerCase()) {
+      setIntake(null);
+      void agentRef.current?.end({ silent: true });
+      pushBot(LIVE_REPLIES.cancelled);
+      return;
+    }
+    const [field, ...rest] = current.pending;
+    const value = lower === SKIP_CHIP.toLowerCase() ? "" : cleanAnswer(field, answer);
+    const context = { ...current.context, [field]: value };
+    if (rest.length > 0) {
+      setIntake({ pending: rest, context });
+      askIntake(rest[0], false);
+    } else {
+      setIntake(null);
+      startLive(context);
+    }
+  }
+
   function send(text: string) {
     const clean = text.trim().slice(0, 300);
-    if (!clean || typing) return;
+    if (!clean) return;
+
+    // Human agent mode: Fixy's automated answers are paused, everything goes to the agent.
+    if (liveActive) {
+      const safe = sanitizeText(clean);
+      const agent = agentRef.current;
+      if (!safe || !agent) return;
+      setMessages((m) => [...m, { id: nextId++, from: "user", text: safe }]);
+      setInput("");
+      agent.send(safe).catch((err: unknown) => {
+        pushBot(
+          err instanceof LiveAgentError && err.code === "RATE_LIMITED"
+            ? LIVE_REPLIES.rateLimited
+            : LIVE_REPLIES.sendFailed
+        );
+      });
+      return;
+    }
+
+    if (typing) return;
+
+    if (intake) {
+      const safe = sanitizeText(clean);
+      if (!safe) return;
+      setMessages((m) => [...m, { id: nextId++, from: "user", text: safe }]);
+      setInput("");
+      answerIntake(intake, safe);
+      return;
+    }
+
     setMessages((m) => [...m, { id: nextId++, from: "user", text: clean }]);
     setInput("");
+
+    if (LIVE_CONFIG && (clean === AGENT_CHIP || wantsHuman(clean))) {
+      requestAgent();
+      return;
+    }
+
     setTyping(true);
-    const reply = getBotReply(clean);
+    const reply = getBotReply(clean, { liveAgent: LIVE_CONFIG !== null });
     const delay = 650 + Math.min(900, reply.text.length * 4);
     timers.current.push(
       window.setTimeout(() => {
@@ -117,11 +384,26 @@ export default function Chatbot() {
 
   function reset() {
     timers.current.forEach((t) => window.clearTimeout(t));
+    // Restart also closes a live chat (or a pending request) without duplicating it later.
+    void agentRef.current?.end({ silent: true });
+    announced.current = "";
     setTyping(false);
+    setAgentTyping(false);
+    setIntake(null);
+    setLive({ status: "idle" });
     setMessages(initialMessages());
   }
 
-  const lastBotId = [...messages].reverse().find((m) => m.from === "bot")?.id;
+  const lastBotId = [...messages].reverse().find((m) => m.from !== "user")?.id;
+  const canOfferAgent = LIVE_CONFIG !== null && !liveActive && !intake && !typing;
+  const subtitle =
+    live.status === "connected"
+      ? `Chatting with ${live.agentName}`
+      : live.status === "waiting"
+        ? live.queuePosition
+          ? `Waiting for an agent · position ${live.queuePosition}`
+          : "Waiting for a support agent…"
+        : "Your Printer Support Assistant";
 
   return (
     <>
@@ -146,15 +428,15 @@ export default function Chatbot() {
                 <p className="font-display text-[1rem] font-bold leading-tight">Fixy</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-300">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" aria-hidden="true" />
-                  <span className="truncate">Your Printer Support Assistant</span>
+                  <span className="truncate">{subtitle}</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={reset}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
-                aria-label="Restart conversation with Fixy"
-                title="Restart conversation"
+                aria-label={liveActive ? "End live chat and restart conversation" : "Restart conversation with Fixy"}
+                title={liveActive ? "End live chat and restart" : "Restart conversation"}
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
@@ -195,12 +477,31 @@ export default function Chatbot() {
                       className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-navy text-cyan"
                       aria-hidden="true"
                     >
-                      <Bot className="h-4 w-4" />
+                      {m.from === "agent" ? <Headset className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </span>
                     <div className="min-w-0 max-w-[88%]">
                       <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-sm">
-                        <span className="sr-only">Fixy: </span>
-                        <p>{m.reply?.text}</p>
+                        <span className="sr-only">{m.from === "agent" ? `${m.agentName}: ` : "Fixy: "}</span>
+                        {m.from === "agent" ? (
+                          <p className="whitespace-pre-line break-words">
+                            {m.text}
+                            {m.link && (
+                              <>
+                                {" "}
+                                <a
+                                  href={m.link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-brand underline"
+                                >
+                                  {m.link.label}
+                                </a>
+                              </>
+                            )}
+                          </p>
+                        ) : (
+                          <p>{m.reply?.text}</p>
+                        )}
                         {m.reply?.steps && (
                           <ol className="mt-2.5 space-y-1.5">
                             {m.reply.steps.map((s, i) => (
@@ -223,6 +524,16 @@ export default function Chatbot() {
                             Submit a support request
                           </button>
                         )}
+                        {m.reply?.offerForm && canOfferAgent && (
+                          <button
+                            type="button"
+                            onClick={() => send(AGENT_CHIP)}
+                            className="mt-2 flex w-fit items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
+                          >
+                            <Headset className="h-3.5 w-3.5" aria-hidden="true" />
+                            Chat with a live agent
+                          </button>
+                        )}
                       </div>
                       {m.id === lastBotId && !typing && m.reply?.suggestions && (
                         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -242,8 +553,11 @@ export default function Chatbot() {
                   </motion.div>
                 )
               )}
-              {typing && (
-                <div className="flex gap-2.5" aria-label="Fixy is typing">
+              {(typing || agentTyping) && (
+                <div
+                  className="flex gap-2.5"
+                  aria-label={agentTyping && !typing ? `${live.agentName || "Support agent"} is typing` : "Fixy is typing"}
+                >
                   <span
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-navy text-cyan"
                     aria-hidden="true"
@@ -267,7 +581,7 @@ export default function Chatbot() {
             <form onSubmit={onSubmit} className="shrink-0 border-t border-line/70 bg-white p-3">
               <div className="flex items-center gap-2">
                 <label htmlFor="chat-input" className="sr-only">
-                  Ask Fixy a question
+                  {liveActive ? "Message the support agent" : "Ask Fixy a question"}
                 </label>
                 <input
                   ref={inputRef}
@@ -276,21 +590,26 @@ export default function Chatbot() {
                   value={input}
                   maxLength={300}
                   autoComplete="off"
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask Fixy a question..."
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (liveActive) agentRef.current?.setSneakPeek(e.target.value);
+                  }}
+                  placeholder={liveActive ? "Type your message..." : "Ask Fixy a question..."}
                   className="field !h-11 flex-1 !rounded-xl"
                 />
                 <button
                   type="submit"
-                  disabled={!input.trim() || typing}
+                  disabled={!input.trim() || (typing && !liveActive)}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40"
-                  aria-label="Send message to Fixy"
+                  aria-label={liveActive ? "Send message to the support agent" : "Send message to Fixy"}
                 >
                   <Send className="h-4 w-4" />
                 </button>
               </div>
               <p className="mt-2 text-center text-[0.7rem] text-slate-500">
-                Automated assistant · not a live agent. Don&apos;t share personal or payment details.
+                {liveActive
+                  ? "Live support chat. Don't share passwords, codes or payment details."
+                  : "Automated assistant · not a live agent. Don't share personal or payment details."}
               </p>
             </form>
           </motion.section>
