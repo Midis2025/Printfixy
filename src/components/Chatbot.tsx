@@ -50,14 +50,8 @@ type Intake = { pending: IntakeField[]; context: CustomerContext };
 const AUTO_OPEN_DELAY_MS = 2_000;
 const KEY_AUTO_OPENED = "pf_fixy_auto_opened";
 
-/**
- * Live agent chat is switched off for now: no Live Agent button and no LiveChat connection.
- * The integration is untouched. Set this to true to bring it back.
- */
-const LIVE_AGENT_ENABLED: boolean = false;
-
 /** null when the LiveChat environment variables are not set: Fixy then behaves exactly as before. */
-const LIVE_CONFIG = LIVE_AGENT_ENABLED ? getLiveChatConfig() : null;
+const LIVE_CONFIG = getLiveChatConfig();
 
 const LIVE_REPLIES = {
   waiting: {
@@ -108,8 +102,8 @@ type AgentOption = "available" | "unavailable" | "hidden";
 
 /**
  * Compact support options pinned above the message input for the whole conversation.
- * The number only exists when a verified (or local demo) number is configured, and
- * nothing here dials, navigates or opens anything until the customer clicks.
+ * The number comes from src/lib/site.ts, and nothing here dials, navigates or opens
+ * anything until the customer clicks.
  */
 function SupportBar({
   agent,
@@ -123,22 +117,8 @@ function SupportBar({
 }) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<number | undefined>(undefined);
-  const [demoNote, setDemoNote] = useState(false);
-  const demoTimer = useRef<number | undefined>(undefined);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(resetTimer.current);
-      window.clearTimeout(demoTimer.current);
-    },
-    []
-  );
-
-  function showDemoNote() {
-    setDemoNote(true);
-    window.clearTimeout(demoTimer.current);
-    demoTimer.current = window.setTimeout(() => setDemoNote(false), 5_000);
-  }
+  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   function showCopied() {
     setCopied(true);
@@ -189,46 +169,22 @@ function SupportBar({
 
   return (
     <section aria-label="Additional support options" className="relative shrink-0 border-t border-line/70 bg-white px-3 pt-2.5">
-      {demoNote && (
-        <p
-          role="status"
-          className="absolute inset-x-3 bottom-full mb-2 rounded-lg bg-navy px-3 py-2 text-xs leading-relaxed text-white shadow-lg"
-        >
-          <span className="font-semibold">Development only:</span> a verified number would open the phone app with{" "}
-          <span className="whitespace-nowrap font-semibold">tel:{site.phoneDemoDial}</span>. No call is placed for the
-          demo number.
-        </p>
-      )}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <p className="text-xs font-semibold text-ink">Need additional assistance?</p>
         {site.phoneDisplay && (
           <div className="flex items-center gap-1.5">
-{site.phoneDial ? (
-              <a
-                href={`tel:${site.phoneDial}`}
-                className={CALL_AREA}
-                aria-label={`Call Toll-Free Support at ${site.phoneDisplay}`}
-                title="Call Toll-Free Support"
-              >
-                {callContent}
-              </a>
-            ) : (
-              // Demo number (local development only): never a tel: link. Clicking only
-              // shows where a verified number would dial.
-              <button
-                type="button"
-                onClick={showDemoNote}
-                className={CALL_AREA}
-                aria-label={`Call Toll-Free Support at ${site.phoneDisplay} (demo, calling disabled)`}
-                title="Call Toll-Free Support (demo)"
-              >
-                {callContent}
-              </button>
-            )}
+            <a
+              href={`tel:${site.phoneDial}`}
+              className={CALL_AREA}
+              aria-label={`Call Toll-Free Support at ${site.phoneDisplay}${site.phoneIsPlaceholder ? " (demo number)" : ""}`}
+              title={site.phoneIsPlaceholder ? "Call Toll-Free Support (demo number)" : "Call Toll-Free Support"}
+            >
+              {callContent}
+            </a>
             {site.phoneIsPlaceholder && (
               <span
                 className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase leading-none tracking-wide text-slate-500"
-                title="Demo number for local testing: calling is disabled"
+                title="Demo number: the real support number will replace it"
               >
                 Demo
               </span>
@@ -606,13 +562,9 @@ export default function Chatbot() {
   const lastBotId = [...messages].reverse().find((m) => m.from !== "user")?.id;
   // Not tied to the typing indicator, so the persistent bar doesn't reflow on every answer.
   const canOfferAgent = LIVE_CONFIG !== null && !liveActive && !intake;
-  // Without LiveChat configured the option is shown disabled in development (so the full
-  // layout can be reviewed) and left out of production builds. It never fakes a connection.
-  const agentOption: AgentOption = canOfferAgent
-    ? "available"
-    : LIVE_AGENT_ENABLED && LIVE_CONFIG === null && process.env.NODE_ENV !== "production"
-      ? "unavailable"
-      : "hidden";
+  // Without LiveChat configured the option is shown disabled, which is its real status.
+  // It never fakes a connection.
+  const agentOption: AgentOption = canOfferAgent ? "available" : LIVE_CONFIG === null ? "unavailable" : "hidden";
   const subtitle =
     live.status === "connected"
       ? `Chatting with ${live.agentName}`

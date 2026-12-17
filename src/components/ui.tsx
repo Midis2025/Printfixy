@@ -33,8 +33,8 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 }
 
 /**
- * Displays the verified support phone number as a tap-to-call link.
- * Renders nothing when no verified number is configured (NEXT_PUBLIC_SUPPORT_PHONE).
+ * Displays the support phone number as a tap-to-call link.
+ * Renders nothing when no number is configured (see src/lib/site.ts).
  */
 export function PhoneNumber({
   className = "",
@@ -49,7 +49,7 @@ export function PhoneNumber({
 }) {
   if (!site.phoneDisplay) return null;
   const label = site.phoneIsPlaceholder
-    ? `${site.phoneDisplay} (demo placeholder number, not yet active)`
+    ? `Call ${site.phoneDisplay} (demo number)`
     : `Call ${site.phoneDisplay}`;
   const inner = (
     <>
@@ -67,7 +67,12 @@ export function PhoneNumber({
   );
   if (site.phoneDial) {
     return (
-      <a href={`tel:${site.phoneDial}`} className={`inline-flex items-center gap-2 ${className}`} aria-label={label}>
+      <a
+        href={`tel:${site.phoneDial}`}
+        className={`inline-flex items-center gap-2 ${className}`}
+        aria-label={label}
+        title={site.phoneIsPlaceholder ? "Demo number" : undefined}
+      >
         {inner}
       </a>
     );

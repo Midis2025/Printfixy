@@ -6,14 +6,22 @@
  * change updates the header, hero, contact section, chatbot and footer.
  */
 /**
- * The verified support phone number comes from NEXT_PUBLIC_SUPPORT_PHONE
- * (for example "1-800-555-0123" or "+18005550123"). It is shown exactly as
- * written and used for every tap-to-call link on the site and in the chatbot.
- * When it is missing or not a valid number, no phone number or call option is
- * shown anywhere.
+ * The support phone number comes from NEXT_PUBLIC_SUPPORT_PHONE (for example
+ * "1-800-555-0123" or "+18005550123"). It is shown exactly as written and used
+ * for every tap-to-call link on the site and in the chatbot, so changing that
+ * one value updates the number and the dialing link everywhere.
+ *
+ * Until the real business number is available, the fictional DEMO_PHONE stands
+ * in for it: it is the fallback in development and in Vercel preview deployments,
+ * and it is always labelled "Demo". A production deployment shows a number only
+ * when NEXT_PUBLIC_SUPPORT_PHONE is set.
  */
-function readSupportPhone(): { display: string; dial: string; demo: boolean; demoDial: string } | null {
-  const raw = (process.env.NEXT_PUBLIC_SUPPORT_PHONE || "").trim();
+const DEMO_PHONE = "1-800-555-0123";
+
+function readSupportPhone(): { display: string; dial: string; demo: boolean } | null {
+  const fallback =
+    process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" ? DEMO_PHONE : "";
+  const raw = (process.env.NEXT_PUBLIC_SUPPORT_PHONE || fallback).trim();
   if (!raw || raw.length > 25 || !/^\+?[0-9\s().-]+$/.test(raw)) return null;
   const digits = raw.replace(/\D/g, "");
   if (digits.length < 7 || digits.length > 15) return null;
@@ -26,12 +34,10 @@ function readSupportPhone(): { display: string; dial: string; demo: boolean; dem
       : digits.length === 11 && digits.startsWith("1")
         ? `+${digits}`
         : digits;
-  // 555-0100 to 555-0199 is reserved for fiction. Such a number is a local demo only:
-  // it is labelled "Demo", never becomes a tel: link, and production builds ignore it.
-  if (/^1?\d{3}55501\d{2}$/.test(digits)) {
-    return process.env.NODE_ENV === "production" ? null : { display: raw, dial: "", demo: true, demoDial: dial };
-  }
-  return { display: raw, dial, demo: false, demoDial: "" };
+  // 555-0100 to 555-0199 is reserved for fiction: such a number reaches nobody, so it is
+  // always labelled "Demo" wherever it is shown.
+  const demo = /^1?\d{3}55501\d{2}$/.test(digits);
+  return { display: raw, dial, demo };
 }
 
 const supportPhone = readSupportPhone();
@@ -43,14 +49,12 @@ export const site = {
     "Get help with printer setup, installation, wireless connectivity and common printing problems. Find practical guidance and submit a support request through our simple support platform.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
-  /** The verified number as it should be displayed. Empty = none, and no phone is shown anywhere. */
+  /** The number as it should be displayed. Empty = none, and no phone is shown anywhere. */
   phoneDisplay: supportPhone ? supportPhone.display : "",
-  /** Dialable form used in tel: links. Empty = no verified number, so no tel: link anywhere. */
+  /** Dialable form used in tel: links (for example "+18005550123"). Empty = no number, so no tel: link. */
   phoneDial: supportPhone ? supportPhone.dial : "",
-  /** True for a fictional demo number (local development only): shown with a "Demo" label, not dialable. */
+  /** True for the fictional demo number: shown with a "Demo" label until the real number replaces it. */
   phoneIsPlaceholder: supportPhone !== null && supportPhone.demo,
-  /** Where the demo number would dial. Only for the development notice; never used in a tel: link. */
-  phoneDemoDial: supportPhone ? supportPhone.demoDial : "",
   /** Demo placeholder email address. */
   email: "support@example.com",
   /** Set to false once the real email address is configured. */

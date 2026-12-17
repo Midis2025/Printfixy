@@ -296,7 +296,7 @@ export function contactReply({ liveAgent, phone }: ReplyOptions, message = ""): 
     if (phone) {
       return {
         text: site.phoneIsPlaceholder
-          ? `Our toll-free technical support number is ${site.phoneDisplay}. This is a demo number for local testing, so calling is disabled. It's shown just below this chat with a copy button.`
+          ? `Our toll-free technical support number is ${site.phoneDisplay}. This is a demo number for now and the real support number will replace it. You can tap the number just below this chat to call, or copy it.`
           : `You can call our independent technical support line toll-free at ${site.phoneDisplay}. The number is shown just below this chat.`,
       };
     }
