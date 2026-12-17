@@ -6,15 +6,16 @@
 export type BotReply = {
   text: string;
   steps?: string[];
-  /** Show the "Still need assistance?" support options (call, live agent, support request). */
-  offerForm?: boolean;
-  /** Leave the live agent option out of the support options (agents are known to be offline). */
-  noAgent?: boolean;
-  /** Welcome message: show the "Need additional assistance?" options below the quick replies. */
-  supportIntro?: boolean;
+  /**
+   * Troubleshooting answers (with steps) end with ESCALATION_PROMPT. The support options
+   * themselves are always visible above the message input, so they are never repeated here.
+   */
+  escalate?: boolean;
   /** Follow-up quick replies. */
   suggestions?: string[];
 };
+
+import { site } from "./site";
 
 type Intent = {
   id: string;
@@ -24,6 +25,9 @@ type Intent = {
 
 export const GREETING =
   "Hi! I'm Fixy, your printer support assistant. Having trouble with your printer? I can help you with setup, connectivity, printing issues and troubleshooting. What can I help you with today?";
+
+export const ESCALATION_PROMPT =
+  "Still experiencing issues? You can contact our technical support team for further assistance.";
 
 export const QUICK_REPLIES = [
   "My printer is offline.",
@@ -49,7 +53,7 @@ const intents: Intent[] = [
         "Clear any stuck jobs from the print queue.",
         "Make sure \"Use Printer Offline\" or \"Pause Printing\" is turned off.",
       ],
-      offerForm: true,
+      escalate: true,
       suggestions: ["It's still offline.", "I need Wi-Fi setup help."],
     },
   },
@@ -58,7 +62,7 @@ const intents: Intent[] = [
     keywords: ["still offline", "didn't work", "did not work", "still not", "not working still", "no luck"],
     reply: {
       text: "Sorry it's still not working. Removing the printer from your computer and adding it again often helps. If that doesn't fix it, you can submit a support request with a few details and the team can review it.",
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -73,7 +77,7 @@ const intents: Intent[] = [
         "Turn the printer off for 30 seconds, then on again.",
         "Print a test page from the printer's own menu.",
       ],
-      offerForm: true,
+      escalate: true,
       suggestions: ["My printer is offline.", "I have a paper jam."],
     },
   },
@@ -89,7 +93,7 @@ const intents: Intent[] = [
         "If your router has separate 2.4 GHz and 5 GHz networks, try the 2.4 GHz one.",
         "Print a network configuration report to confirm the connection.",
       ],
-      offerForm: true,
+      escalate: true,
       suggestions: ["My printer is not detected.", "My printer is offline."],
     },
   },
@@ -105,7 +109,7 @@ const intents: Intent[] = [
         "Connect it to your Wi-Fi network or computer by USB.",
         "Add the printer on your computer or phone, then print a test page.",
       ],
-      offerForm: true,
+      escalate: true,
       suggestions: ["I need driver help.", "I need Wi-Fi setup help."],
     },
   },
@@ -121,7 +125,7 @@ const intents: Intent[] = [
         "Restart, then run the installer with administrator rights.",
         "You can also try adding the printer through system settings, which often uses a built-in driver.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -136,7 +140,7 @@ const intents: Intent[] = [
         "Restart the printer, computer and router.",
         "Try adding the printer manually using the IP address on its network report.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -150,7 +154,7 @@ const intents: Intent[] = [
         "Check for small torn pieces inside.",
         "Reload a smaller stack of flat, dry paper and adjust the guides.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -165,7 +169,7 @@ const intents: Intent[] = [
         "Match the paper type setting to the paper loaded.",
         "Choose normal or high quality instead of draft mode.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -179,7 +183,7 @@ const intents: Intent[] = [
         "Install the full scanning software if your device requires it, not only the print driver.",
         "Restart the device and computer, then scan a single page.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -194,7 +198,7 @@ const intents: Intent[] = [
         "Make sure there is paper loaded and enough ink or toner.",
         "Look up the exact code in the printer's manual or on the manufacturer's official support site.",
       ],
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -203,7 +207,7 @@ const intents: Intent[] = [
     reply: {
       // Replaced at runtime by contactReply(), which reflects the configured contact options.
       text: "I'm an automated assistant, but our technical support team can help.",
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -214,8 +218,8 @@ const intents: Intent[] = [
       "still have the problem", "still having", "someone help", "can someone", "nothing works", "nothing worked",
     ],
     reply: {
-      text: "I'm sorry the problem isn't resolved yet. You don't have to keep troubleshooting on your own. Our technical support team can take it from here.",
-      offerForm: true,
+      text: "I'm sorry the problem isn't resolved yet. You don't have to keep troubleshooting on your own. Our technical support team can take it from here. You'll find the ways to reach them just below this chat.",
+      escalate: true,
     },
   },
   {
@@ -223,7 +227,7 @@ const intents: Intent[] = [
     keywords: ["price", "cost", "fee", "charge", "free", "pay", "payment"],
     reply: {
       text: "The troubleshooting guides on this website are free to read. For questions about any assistance beyond that, please submit a support request and the team can review it with you. Never share payment card details in the chat or the form.",
-      offerForm: true,
+      escalate: true,
     },
   },
   {
@@ -231,7 +235,7 @@ const intents: Intent[] = [
     keywords: ["another issue", "other issue", "something else", "different problem"],
     reply: {
       text: "No problem. Tell me a bit about what's happening in a few words, for example \"paper jam\" or \"scanner not working\". Or you can submit a support request right away.",
-      offerForm: true,
+      escalate: true,
       suggestions: ["I have a paper jam.", "Scanner not working.", "Print quality is poor."],
     },
   },
@@ -255,7 +259,7 @@ const intents: Intent[] = [
 
 const FALLBACK: BotReply = {
   text: "I'm not sure I understood that. I'm an automated assistant with answers for common printer topics like offline status, Wi-Fi setup, drivers, paper jams, scanning and print quality. Try one of these, or submit a support request for your specific issue.",
-  offerForm: true,
+  escalate: true,
   suggestions: FOLLOW_UPS,
 };
 
@@ -270,18 +274,56 @@ export type ReplyOptions = {
   phone?: boolean;
 };
 
-/** The "contact" answer only mentions the ways of reaching the team that actually exist. */
-export function contactReply({ liveAgent, phone }: ReplyOptions): BotReply {
+const PHONE_RE = /\b(phone|telephone|call|ring|toll[- ]?free|number)\b/i;
+const AGENT_RE = /\b(agent|live chat|human|person|someone|somebody|technician|representative|operator)\b/i;
+
+function joinWays(ways: string[]): string {
+  return ways.length > 1 ? `${ways.slice(0, -1).join(", ")} or ${ways[ways.length - 1]}` : ways[0];
+}
+
+/**
+ * The "contact" answer follows what the customer asked for (a phone number, a person, or
+ * help in general) and only mentions the ways of reaching the team that actually exist.
+ * The options themselves sit above the message input, so the answer points there.
+ */
+export function contactReply({ liveAgent, phone }: ReplyOptions, message = ""): BotReply {
+  const callWay = "call our independent technical support line";
+  const agentWay = "chat with a live agent";
+  const formWay = "submit a support request and the team can follow up using the contact details you provide";
+  const where = " You'll find these options just below this chat.";
+
+  if (PHONE_RE.test(message)) {
+    if (phone) {
+      return {
+        text: site.phoneIsPlaceholder
+          ? `Our toll-free technical support number is ${site.phoneDisplay}. This is a demo number for local testing, so calling is disabled. It's shown just below this chat with a copy button.`
+          : `You can call our independent technical support line toll-free at ${site.phoneDisplay}. The number is shown just below this chat.`,
+      };
+    }
+    return {
+      text: `A support phone line isn't available at the moment. You can ${joinWays(
+        liveAgent ? [agentWay, formWay] : [formWay]
+      )}.${where}`,
+    };
+  }
+
+  // With LiveChat configured the chatbot starts the handoff itself and never gets here.
+  if (AGENT_RE.test(message) && !liveAgent) {
+    return {
+      text: `I'm an automated assistant, and live agent chat isn't available right now. You can ${joinWays(
+        phone ? [callWay, formWay] : [formWay]
+      )}.${where}`,
+    };
+  }
+
   const ways: string[] = [];
-  if (phone) ways.push("call our independent technical support line");
-  if (liveAgent) ways.push("chat with a live agent right here");
-  ways.push("submit a support request and the team can follow up using the contact details you provide");
-  const list = ways.length > 1 ? `${ways.slice(0, -1).join(", ")} or ${ways[ways.length - 1]}` : ways[0];
+  if (phone) ways.push(callWay);
+  if (liveAgent) ways.push(agentWay);
+  ways.push(formWay);
   return {
-    text: `I'm an automated assistant, but our technical support team can help. You can ${list}.${
+    text: `I'm an automated assistant, but our technical support team can help. You can ${joinWays(ways)}.${where}${
       phone ? "" : " A support phone line isn't available at the moment."
     }`,
-    offerForm: true,
   };
 }
 
@@ -300,6 +342,6 @@ export function getBotReply(message: string, options: ReplyOptions = {}): BotRep
     if (score > 0 && (!best || score > best.score)) best = { intent, score };
   }
   if (!best) return FALLBACK;
-  if (best.intent.id === "contact") return contactReply(options);
+  if (best.intent.id === "contact") return contactReply(options, message);
   return best.intent.reply;
 }

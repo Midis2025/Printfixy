@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Check, ClipboardList, Copy, Headset, MessageCircle, Phone, RotateCcw, Send, X } from "lucide-react";
-import { GREETING, QUICK_REPLIES, contactReply, getBotReply, type BotReply } from "@/lib/chatbot";
+import { ESCALATION_PROMPT, GREETING, QUICK_REPLIES, contactReply, getBotReply, type BotReply } from "@/lib/chatbot";
 import {
   AGENT_CHIP,
   CANCEL_CHIP,
@@ -50,8 +50,14 @@ type Intake = { pending: IntakeField[]; context: CustomerContext };
 const AUTO_OPEN_DELAY_MS = 2_000;
 const KEY_AUTO_OPENED = "pf_fixy_auto_opened";
 
+/**
+ * Live agent chat is switched off for now: no Live Agent button and no LiveChat connection.
+ * The integration is untouched. Set this to true to bring it back.
+ */
+const LIVE_AGENT_ENABLED: boolean = false;
+
 /** null when the LiveChat environment variables are not set: Fixy then behaves exactly as before. */
-const LIVE_CONFIG = getLiveChatConfig();
+const LIVE_CONFIG = LIVE_AGENT_ENABLED ? getLiveChatConfig() : null;
 
 const LIVE_REPLIES = {
   waiting: {
@@ -61,8 +67,6 @@ const LIVE_REPLIES = {
     text: `Our live agents are offline right now. You can ${
       site.phoneDisplay ? "call our technical support line or " : ""
     }submit a support request and the team can follow up, or keep going with me in the meantime.`,
-    offerForm: true,
-    noAgent: true,
     suggestions: QUICK_REPLIES.slice(0, 3),
   },
   resolved: {
@@ -73,7 +77,6 @@ const LIVE_REPLIES = {
     text: `Sorry, I couldn't connect you to a live agent right now. Please try again in a moment, or ${
       site.phoneDisplay ? "call our technical support line or " : ""
     }submit a support request and the team can follow up.`,
-    offerForm: true,
     suggestions: [AGENT_CHIP],
   },
   cancelled: {
@@ -88,32 +91,31 @@ const LIVE_REPLIES = {
   },
 } satisfies Record<string, BotReply>;
 
-/** Same styling as the original "Submit a support request" button. */
 const SUPPORT_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white";
+  "inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand/10 px-2 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white";
 
 const SUPPORT_BUTTON_DISABLED =
-  "inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand opacity-60";
+  "inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand/10 px-2 text-xs font-semibold text-brand opacity-60";
+
+/**
+ * Phone icon + number as one call target. Negative margins grow the touch area to 44px
+ * without moving anything in the bar.
+ */
+const CALL_AREA =
+  "group -mx-1.5 -my-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-1.5 py-2.5 transition hover:bg-brand/5 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand";
 
 type AgentOption = "available" | "unavailable" | "hidden";
 
 /**
- * Compact escalation options shown once under a troubleshooting answer.
- * The call option only exists when a verified number is configured, and nothing
- * here dials, navigates or opens anything until the customer clicks.
+ * Compact support options pinned above the message input for the whole conversation.
+ * The number only exists when a verified (or local demo) number is configured, and
+ * nothing here dials, navigates or opens anything until the customer clicks.
  */
-function SupportOptions({
-  title,
-  description,
-  standalone = false,
+function SupportBar({
   agent,
   onAgent,
   onForm,
 }: {
-  title: string;
-  description?: string;
-  /** Rendered on its own (welcome screen) instead of at the end of an answer. */
-  standalone?: boolean;
   /** "unavailable" shows the option disabled; "hidden" leaves it out. */
   agent: AgentOption;
   onAgent: () => void;
@@ -121,8 +123,22 @@ function SupportOptions({
 }) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<number | undefined>(undefined);
+  const [demoNote, setDemoNote] = useState(false);
+  const demoTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(resetTimer.current);
+      window.clearTimeout(demoTimer.current);
+    },
+    []
+  );
+
+  function showDemoNote() {
+    setDemoNote(true);
+    window.clearTimeout(demoTimer.current);
+    demoTimer.current = window.setTimeout(() => setDemoNote(false), 5_000);
+  }
 
   function showCopied() {
     setCopied(true);
@@ -157,61 +173,89 @@ function SupportOptions({
     navigator.clipboard.writeText(site.phoneDisplay).then(showCopied, copyWithSelection);
   }
 
+  const callContent = (
+    <>
+      <span
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-white"
+        aria-hidden="true"
+      >
+        <Phone className="h-3.5 w-3.5" />
+      </span>
+      <span className="whitespace-nowrap text-[1.0625rem] font-bold leading-none tracking-tight text-brand tabular-nums group-hover:underline">
+        {site.phoneDisplay}
+      </span>
+    </>
+  );
+
   return (
-    <div className={standalone ? "" : "mt-3 border-t border-line/70 pt-3"}>
-      <p className="text-xs font-semibold text-ink">{title}</p>
-      {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{description}</p>}
-      <div className="mt-2.5 flex flex-col items-start gap-2">
+    <section aria-label="Additional support options" className="relative shrink-0 border-t border-line/70 bg-white px-3 pt-2.5">
+      {demoNote && (
+        <p
+          role="status"
+          className="absolute inset-x-3 bottom-full mb-2 rounded-lg bg-navy px-3 py-2 text-xs leading-relaxed text-white shadow-lg"
+        >
+          <span className="font-semibold">Development only:</span> a verified number would open the phone app with{" "}
+          <span className="whitespace-nowrap font-semibold">tel:{site.phoneDemoDial}</span>. No call is placed for the
+          demo number.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <p className="text-xs font-semibold text-ink">Need additional assistance?</p>
         {site.phoneDisplay && (
-          <div>
-            {site.phoneDial ? (
+          <div className="flex items-center gap-1.5">
+{site.phoneDial ? (
               <a
                 href={`tel:${site.phoneDial}`}
-                className={SUPPORT_BUTTON}
-                aria-label={`Call ${site.name} toll-free technical support at ${site.phoneDisplay}`}
+                className={CALL_AREA}
+                aria-label={`Call Toll-Free Support at ${site.phoneDisplay}`}
+                title="Call Toll-Free Support"
               >
-                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                Call Toll-Free Support
+                {callContent}
               </a>
             ) : (
-              // Demo number (local development): shown for layout, but calling is disabled.
+              // Demo number (local development only): never a tel: link. Clicking only
+              // shows where a verified number would dial.
               <button
                 type="button"
-                disabled
-                title="Demo number: calling is disabled"
-                className={SUPPORT_BUTTON_DISABLED}
+                onClick={showDemoNote}
+                className={CALL_AREA}
+                aria-label={`Call Toll-Free Support at ${site.phoneDisplay} (demo, calling disabled)`}
+                title="Call Toll-Free Support (demo)"
               >
-                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                Call Toll-Free Support
+                {callContent}
               </button>
             )}
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.7rem] leading-relaxed text-slate-500">
-              <span>
-                {site.name} independent technical support:{" "}
-                <span className="whitespace-nowrap font-semibold text-ink">
-                  {site.phoneDisplay}
-                  {site.phoneIsPlaceholder && " (Demo)"}
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={copyNumber}
-                className="hidden items-center gap-1 font-semibold text-brand hover:underline sm:inline-flex"
+            {site.phoneIsPlaceholder && (
+              <span
+                className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase leading-none tracking-wide text-slate-500"
+                title="Demo number for local testing: calling is disabled"
               >
-                {copied ? (
-                  <Check className="h-3 w-3" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3 w-3" aria-hidden="true" />
-                )}
-                <span aria-live="polite">{copied ? "Copied" : "Copy number"}</span>
-              </button>
-            </p>
+                Demo
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={copyNumber}
+              title={copied ? "Copied" : "Copy number"}
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-brand/10 hover:text-brand"
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Number copied" : "Copy number"}
+              </span>
+            </button>
           </div>
         )}
+      </div>
+      <div className={`mt-2 grid gap-2 ${agent === "hidden" ? "grid-cols-1" : "grid-cols-1 min-[340px]:grid-cols-2"}`}>
         {agent === "available" && (
           <button type="button" onClick={onAgent} className={SUPPORT_BUTTON}>
             <Headset className="h-3.5 w-3.5" aria-hidden="true" />
-            Chat with a Live Agent
+            Live Agent
           </button>
         )}
         {agent === "unavailable" && (
@@ -219,19 +263,20 @@ function SupportOptions({
             type="button"
             disabled
             title="Live agent chat is not configured yet"
+            aria-label="Live Agent (unavailable)"
             className={SUPPORT_BUTTON_DISABLED}
           >
             <Headset className="h-3.5 w-3.5" aria-hidden="true" />
-            Chat with a Live Agent
-            <span className="font-medium">(unavailable)</span>
+            Live Agent
+            <span className="hidden text-[0.65rem] font-medium sm:inline">(unavailable)</span>
           </button>
         )}
         <button type="button" onClick={onForm} className={SUPPORT_BUTTON}>
           <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-          Submit a Support Request
+          Support Request
         </button>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -239,7 +284,7 @@ const NOOP_HANDLERS: LiveHandlers = { onStatus() {}, onMessage() {}, onTyping() 
 
 let nextId = 1;
 const initialMessages = (): Message[] => [
-  { id: nextId++, from: "bot", reply: { text: GREETING, suggestions: QUICK_REPLIES, supportIntro: true } },
+  { id: nextId++, from: "bot", reply: { text: GREETING, suggestions: QUICK_REPLIES } },
 ];
 
 export default function Chatbot() {
@@ -259,6 +304,7 @@ export default function Chatbot() {
   const handlersRef = useRef<LiveHandlers>(NOOP_HANDLERS);
   const messagesRef = useRef<Message[]>(messages);
   const openRef = useRef(open);
+  const wasOpen = useRef(false);
   /** Last live status announced in the conversation, so reconnects don't repeat it. */
   const announced = useRef("");
   const { openSupport, isOpen: supportOpen } = useSupport();
@@ -306,9 +352,17 @@ export default function Chatbot() {
     else delete document.body.dataset.chat;
   }, [open]);
 
+  // Keep the newest message in view, but never scroll past the start of it: the welcome
+  // message opens from its first line and a long answer is shown from its beginning.
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+    const justOpened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!list) return;
+    const last = list.lastElementChild as HTMLElement | null;
+    const bottom = list.scrollHeight - list.clientHeight;
+    const top = messages.length <= 1 && !typing && !agentTyping ? 0 : Math.min(bottom, last ? last.offsetTop - 12 : bottom);
+    list.scrollTo({ top: Math.max(0, top), behavior: justOpened ? "auto" : "smooth" });
   }, [messages, typing, agentTyping, open]);
 
   useEffect(() => {
@@ -521,8 +575,8 @@ export default function Chatbot() {
 
     setTyping(true);
     const options = { liveAgent: LIVE_CONFIG !== null, phone: site.phoneDisplay !== "" };
-    // Asking for a person always gets the contact options, never a troubleshooting guide.
-    const reply = wantsHuman(clean) ? contactReply(options) : getBotReply(clean, options);
+    // Asking for a person always gets the contact answer, never a troubleshooting guide.
+    const reply = wantsHuman(clean) ? contactReply(options, clean) : getBotReply(clean, options);
     const delay = 650 + Math.min(900, reply.text.length * 4);
     timers.current.push(
       window.setTimeout(() => {
@@ -550,12 +604,13 @@ export default function Chatbot() {
   }
 
   const lastBotId = [...messages].reverse().find((m) => m.from !== "user")?.id;
-  const canOfferAgent = LIVE_CONFIG !== null && !liveActive && !intake && !typing;
+  // Not tied to the typing indicator, so the persistent bar doesn't reflow on every answer.
+  const canOfferAgent = LIVE_CONFIG !== null && !liveActive && !intake;
   // Without LiveChat configured the option is shown disabled in development (so the full
   // layout can be reviewed) and left out of production builds. It never fakes a connection.
   const agentOption: AgentOption = canOfferAgent
     ? "available"
-    : LIVE_CONFIG === null && process.env.NODE_ENV !== "production"
+    : LIVE_AGENT_ENABLED && LIVE_CONFIG === null && process.env.NODE_ENV !== "production"
       ? "unavailable"
       : "hidden";
   const subtitle =
@@ -615,7 +670,7 @@ export default function Chatbot() {
             {/* Messages */}
             <div
               ref={listRef}
-              className="flex-1 space-y-4 overflow-y-auto overscroll-contain bg-surface px-4 py-5"
+              className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-surface px-4 py-5"
               aria-live="polite"
               aria-relevant="additions"
             >
@@ -676,14 +731,10 @@ export default function Chatbot() {
                             ))}
                           </ol>
                         )}
-                        {m.reply?.offerForm && (
-                          <SupportOptions
-                            title="Still need assistance?"
-                            description="Our technical support team is here to help you with further troubleshooting."
-                            agent={m.reply.noAgent ? "hidden" : agentOption}
-                            onAgent={() => send(AGENT_CHIP)}
-                            onForm={() => openSupport()}
-                          />
+                        {m.reply?.steps && m.reply.escalate && (
+                          <p className="mt-3 border-t border-line/70 pt-2.5 text-xs leading-relaxed text-slate-500">
+                            {ESCALATION_PROMPT}
+                          </p>
                         )}
                       </div>
                       {m.id === lastBotId && !typing && m.reply?.suggestions && (
@@ -698,17 +749,6 @@ export default function Chatbot() {
                               {s}
                             </button>
                           ))}
-                        </div>
-                      )}
-                      {m.id === lastBotId && m.reply?.supportIntro && !intake && (
-                        <div className="mt-2.5 rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-sm">
-                          <SupportOptions
-                            standalone
-                            title="Need additional assistance?"
-                            agent={agentOption}
-                            onAgent={() => send(AGENT_CHIP)}
-                            onForm={() => openSupport()}
-                          />
                         </div>
                       )}
                     </div>
@@ -739,8 +779,10 @@ export default function Chatbot() {
               )}
             </div>
 
+            <SupportBar agent={agentOption} onAgent={() => send(AGENT_CHIP)} onForm={() => openSupport()} />
+
             {/* Input */}
-            <form onSubmit={onSubmit} className="shrink-0 border-t border-line/70 bg-white p-3">
+            <form onSubmit={onSubmit} className="shrink-0 bg-white px-3 pb-3 pt-2">
               <div className="flex items-center gap-2">
                 <label htmlFor="chat-input" className="sr-only">
                   {liveActive ? "Message the support agent" : "Ask Fixy a question"}
