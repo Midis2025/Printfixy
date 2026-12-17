@@ -9,8 +9,8 @@
  * The verified support phone number comes from NEXT_PUBLIC_SUPPORT_PHONE
  * (for example "1-800-555-0123" or "+18005550123"). It is shown exactly as
  * written and used for every tap-to-call link on the site and in the chatbot.
- * When it is missing or not a valid number, no call option is offered and the
- * site keeps its clearly labelled demo placeholder.
+ * When it is missing or not a valid number, no phone number or call option is
+ * shown anywhere.
  */
 function readSupportPhone(): { display: string; dial: string } | null {
   const raw = (process.env.NEXT_PUBLIC_SUPPORT_PHONE || "").trim();
@@ -37,8 +37,8 @@ export const site = {
     "Get help with printer setup, installation, wireless connectivity and common printing problems. Find practical guidance and submit a support request through our simple support platform.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
-  /** The verified number, or a demo placeholder that is not an operational number. */
-  phoneDisplay: supportPhone ? supportPhone.display : "1-800-XXX-XXXX",
+  /** The verified number as it should be displayed. Empty = none, and no phone is shown anywhere. */
+  phoneDisplay: supportPhone ? supportPhone.display : "",
   /** Dialable form used in tel: links. Empty = no verified number, so no tel: link anywhere. */
   phoneDial: supportPhone ? supportPhone.dial : "",
   /** True until NEXT_PUBLIC_SUPPORT_PHONE holds a valid number. */

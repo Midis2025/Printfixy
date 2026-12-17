@@ -20,7 +20,7 @@ See `.env.example`.
 | `DATABASE_URL` | Yes in production | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, etc.) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Public URL used for canonical links, sitemap and Open Graph |
 | `ALLOW_LOCAL_SQLITE` | No | `true` lets `next start` use the SQLite fallback locally. Never on serverless hosts. |
-| `NEXT_PUBLIC_SUPPORT_PHONE` | For phone support | Verified toll-free support number, e.g. `1-800-555-0123` or `+18005550123`. Shown as written in the header, footer, contact page and chatbot, and used for tap-to-call. Empty = demo placeholder on the site and no call option in Fixy. |
+| `NEXT_PUBLIC_SUPPORT_PHONE` | For phone support | Verified toll-free support number, e.g. `1-800-555-0123` or `+18005550123`. Shown as written in the header, footer, contact page and chatbot, and used for tap-to-call. Empty = no phone number or call option anywhere. |
 | `NEXT_PUBLIC_LIVECHAT_ORGANIZATION_ID` | For live agents | LiveChat organization ID (UUID). Public identifier. |
 | `NEXT_PUBLIC_LIVECHAT_CLIENT_ID` | For live agents | Client ID of a LiveChat "Web app (frontend)" application. Public identifier. |
 | `NEXT_PUBLIC_LIVECHAT_GROUP_ID` | No | Numeric LiveChat group to route chats to (default `0`). |

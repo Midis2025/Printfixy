@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { SupportButton } from "../client-ui";
+import { site } from "@/lib/site";
 import { PhoneNumber } from "../ui";
 
 const topics = ["Setup & installation", "Wi-Fi connectivity", "Troubleshooting guidance"];
@@ -74,7 +75,7 @@ export default function Hero() {
               showDemoLabel
               demoClassName="bg-white/15 text-slate-200"
             />
-            <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
+            {site.phoneDial && <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />}
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {topics.map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5">

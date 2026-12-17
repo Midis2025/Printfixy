@@ -58,14 +58,11 @@ export default function Footer() {
           </FooterCol>
 
           <FooterCol title="Contact">
-            <li>
-              <PhoneNumber
-                className="font-semibold text-white"
-                iconClassName="h-4 w-4 text-cyan"
-                showDemoLabel
-                demoClassName="bg-white/10 text-slate-300"
-              />
-            </li>
+            {site.phoneDial && (
+              <li>
+                <PhoneNumber className="font-semibold text-white" iconClassName="h-4 w-4 text-cyan" />
+              </li>
+            )}
             <li>
               <span className="inline-flex items-center gap-2 break-all">
                 <Mail className="h-4 w-4 shrink-0 text-cyan" aria-hidden="true" />
@@ -74,7 +71,7 @@ export default function Footer() {
             </li>
             {site.contactIsPlaceholder && (
               <li className="text-xs leading-relaxed text-slate-500">
-                {site.phoneIsPlaceholder ? "Phone number and email shown are placeholders." : "The email address shown is a placeholder."} Please use the{" "}
+                The email address shown is a placeholder. Please use the{" "}
                 <Link href="/contact" className="text-slate-300 underline underline-offset-2 hover:text-white">
                   support request form
                 </Link>

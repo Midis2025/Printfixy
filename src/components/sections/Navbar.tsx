@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { navLinks } from "@/lib/site";
+import { navLinks, site } from "@/lib/site";
 import { Logo, PhoneNumber } from "../ui";
 import { useSupport } from "../support/SupportProvider";
 import { useDialogA11y, useScrollLock } from "../hooks";
@@ -90,9 +90,11 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden min-[420px]:block lg:hidden xl:block">
-              <PhoneNumber className="text-sm font-semibold text-white" iconClassName="h-4 w-4 text-cyan" />
-            </span>
+            {site.phoneDial && (
+              <span className="hidden min-[420px]:block lg:hidden xl:block">
+                <PhoneNumber className="text-sm font-semibold text-white" iconClassName="h-4 w-4 text-cyan" />
+              </span>
+            )}
             <button
               type="button"
               onClick={() => openSupport()}

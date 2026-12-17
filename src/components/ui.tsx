@@ -33,8 +33,8 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 }
 
 /**
- * Displays the configured phone number. While the number is a placeholder it is
- * rendered as plain text (not a tap-to-call link) and labelled as a demo.
+ * Displays the verified support phone number as a tap-to-call link.
+ * Renders nothing when no verified number is configured (NEXT_PUBLIC_SUPPORT_PHONE).
  */
 export function PhoneNumber({
   className = "",
@@ -47,6 +47,7 @@ export function PhoneNumber({
   showDemoLabel?: boolean;
   demoClassName?: string;
 }) {
+  if (!site.phoneDial) return null;
   const label = site.phoneIsPlaceholder
     ? `${site.phoneDisplay} (demo placeholder number, not yet active)`
     : `Call ${site.phoneDisplay}`;

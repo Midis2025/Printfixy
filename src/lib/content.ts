@@ -659,7 +659,7 @@ export const faqs = [
   },
   {
     q: "How can I contact support?",
-    a: "The easiest way is to submit a support request using the form on this website. Contact details are also listed in the Contact section. The phone number shown on this website is currently a placeholder and is not yet an active support line.",
+    a: "The easiest way is to submit a support request using the form on this website. Contact details are also listed in the Contact section.",
   },
   {
     q: "How do I submit a technical support request?",

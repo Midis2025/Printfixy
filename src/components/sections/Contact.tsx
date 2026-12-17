@@ -39,28 +39,30 @@ export default function Contact() {
             </div>
 
             <ul className="grid gap-3.5">
-              <li className="rounded-2xl bg-white/[0.05] p-5 backdrop-blur-sm">
-                <div className="flex items-start gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
-                    <Phone className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-400">Toll-free number</p>
-                    <p className="mt-0.5 font-display text-lg font-bold text-white">
-                      {site.phoneDial ? (
-                        <a href={`tel:${site.phoneDial}`} className="hover:text-cyan">
-                          {site.phoneDisplay}
-                        </a>
-                      ) : (
-                        site.phoneDisplay
+              {site.phoneDial && (
+                <li className="rounded-2xl bg-white/[0.05] p-5 backdrop-blur-sm">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
+                      <Phone className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm text-slate-400">Toll-free number</p>
+                      <p className="mt-0.5 font-display text-lg font-bold text-white">
+                        {site.phoneDial ? (
+                          <a href={`tel:${site.phoneDial}`} className="hover:text-cyan">
+                            {site.phoneDisplay}
+                          </a>
+                        ) : (
+                          site.phoneDisplay
+                        )}
+                      </p>
+                      {site.phoneIsPlaceholder && (
+                        <p className="mt-1 text-xs text-slate-400">Demo placeholder. This line is not yet active.</p>
                       )}
-                    </p>
-                    {site.phoneIsPlaceholder && (
-                      <p className="mt-1 text-xs text-slate-400">Demo placeholder. This line is not yet active.</p>
-                    )}
+                    </div>
                   </div>
-                </div>
-              </li>
+                </li>
+              )}
               <li className="rounded-2xl bg-white/[0.05] p-5 backdrop-blur-sm">
                 <div className="flex items-start gap-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/20 text-[#7AA7FF]">

@@ -38,37 +38,39 @@ export default function ContactPage() {
                 </p>
 
                 <ul className="mt-6 space-y-4">
-                  <li className="rounded-xl bg-surface p-4">
-                    <div className="flex items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-brand">
-                        <Phone className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Toll-free number</p>
+                  {site.phoneDial && (
+                    <li className="rounded-xl bg-surface p-4">
+                      <div className="flex items-start gap-3.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-brand">
+                          <Phone className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-muted">Toll-free number</p>
+                            {site.phoneIsPlaceholder && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-800">
+                                Demo Placeholder
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 font-display text-lg font-bold text-ink">
+                            {site.phoneDial ? (
+                              <a href={`tel:${site.phoneDial}`} className="hover:text-brand">
+                                {site.phoneDisplay}
+                              </a>
+                            ) : (
+                              site.phoneDisplay
+                            )}
+                          </p>
                           {site.phoneIsPlaceholder && (
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-800">
-                              Demo Placeholder
-                            </span>
+                            <p className="mt-1 text-xs leading-relaxed text-muted">
+                              This demo placeholder number is not an active phone line. Please submit the support form.
+                            </p>
                           )}
                         </div>
-                        <p className="mt-1 font-display text-lg font-bold text-ink">
-                          {site.phoneDial ? (
-                            <a href={`tel:${site.phoneDial}`} className="hover:text-brand">
-                              {site.phoneDisplay}
-                            </a>
-                          ) : (
-                            site.phoneDisplay
-                          )}
-                        </p>
-                        {site.phoneIsPlaceholder && (
-                          <p className="mt-1 text-xs leading-relaxed text-muted">
-                            This demo placeholder number is not an active phone line. Please submit the support form.
-                          </p>
-                        )}
                       </div>
-                    </div>
-                  </li>
+                    </li>
+                  )}
 
                   <li className="rounded-xl bg-surface p-4">
                     <div className="flex items-start gap-3.5">
