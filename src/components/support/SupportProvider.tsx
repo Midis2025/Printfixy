@@ -60,7 +60,7 @@ export default function SupportProvider({ children }: { children: ReactNode }) {
     let timer: number;
     const attempt = () => {
       if (storage.get("session", KEY_DISMISSED)) return;
-      if (document.body.dataset.overlay === "open" || document.body.dataset.chat === "open") {
+      if (document.body.dataset.overlay === "open") {
         timer = window.setTimeout(attempt, RETRY_DELAY_MS);
         return;
       }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import Chatbot from "@/components/Chatbot";
+import TextLiveChat from "@/components/TextLiveChat";
 import { Providers } from "@/components/client-ui";
 import Footer from "@/components/sections/Footer";
 import Navbar from "@/components/sections/Navbar";
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           <main id="main">{children}</main>
           <Footer />
-          <Chatbot />
+          <TextLiveChat />
         </Providers>
       </body>
     </html>

@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@livechat/customer-sdk": "^5.2.0",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
